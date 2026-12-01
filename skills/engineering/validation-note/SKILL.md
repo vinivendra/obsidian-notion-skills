@@ -18,7 +18,7 @@ Before writing or rewriting the note, ask the user whether to update it, unless 
 - **The task.** Find the ticket (vault-owned) or the Notion task (Notion-owned) this work belongs to: its number, its `PROJ-XXXX` ID if it has one, its title, what it asks for and its acceptance criteria.
 - **The branches.** Every repo the task touched, from the Spec frontmatter (`repos`, `branch`) and the existing note's frontmatter. Repos are usually siblings of the current one (`~/Development/<repo>`); if one is not found, ask. For each repo, the diff is `git diff <merge-base>...HEAD` against the repo's default branch, and the commit list is `git log <merge-base>..HEAD`.
 - **The PRs.** `gh pr list --head <branch> --state all` in each repo. A repo with no PR yet gets "no PR yet" in the table; never open one from this skill.
-- **What needs attention.** Findings from `/code-review` and from the conversation (what was tricky, what was changed after review, what was left as a judgement call). If this runs in a fresh session with none of that at hand, keep the existing note's items and add only what reading the diff shows; never invent review findings.
+- **What needs attention.** Findings from `/code-review` and from the conversation (what was tricky, what was changed after review, what was left as a judgement call), and the PR review comments handled by `/pr-review`, with each one's verdict and the commit that addressed it. If this runs in a fresh session with none of that at hand, keep the existing note's items and add only what reading the diff shows; never invent review findings.
 - **Earlier verification work.** Read `Exploration/Verification.md` before drafting the validation section: it holds verification notes taken while the problem was explored (environments, test data, traps, checks that already failed once). Skim the rest of `Exploration/` for setup that already works, such as a local harness or captured payloads, and reuse it instead of inventing a new one.
 - **The existing note**, if any, with its scenarios exactly as they are, including the character inside each checkbox.
 
@@ -75,7 +75,7 @@ Leave out the task line until the task exists in Notion; add it on the first ref
 
 **3. File by file.** Grouped by repo, one table per repo: each changed file and its role, and how it relates to the others. Group by commit only when that really helps (for example, a release order that differs between commits); otherwise the reader should never need to know how the work was split into commits.
 
-**4. Needs a human look.** One subsection per item: the parts that were tricky, what review found and how it was resolved, judgement calls, risks, and anything a reviewer should read closely. Each says where in the code it lives and why it matters.
+**4. Needs a human look.** One subsection per item: the parts that were tricky, what review found and how it was resolved, judgement calls, risks, and anything a reviewer should read closely. Each says where in the code it lives and why it matters. A PR review comment that led to a change, or that was answered without one on a judgement call, gets its own item with a link to the comment, its verdict and the commit (or the reason nothing changed).
 
 **5. How to validate.** Built from the task's acceptance criteria and `Exploration/Verification.md`.
 

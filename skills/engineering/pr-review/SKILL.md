@@ -1,0 +1,106 @@
+---
+name: pr-review
+description: "Work through the open review comments, from bots and humans, on a task's PRs: judge each one, fix the valid ones, refresh the Validation note, then push and reply on GitHub once the user says ok."
+disable-model-invocation: true
+---
+
+# PR review
+
+Answer the review comments left on the PRs of one task. Every comment gets a verdict checked against the code, valid ones get a fix, and every thread gets a reply. The skill stops twice for the user: before writing any code, and before anything leaves the machine.
+
+Call the Skill tool with "issue-vault" for where Issues live and how to find the current one and its task.
+
+## 1. Gather
+
+- **The task and its branches.** Find the current Issue and the task the branch belongs to. Its repos and branches come from the Spec frontmatter and the task's Validation note.
+- **The PRs.** In each repo, `gh pr list --head <branch> --state open`. A repo with no open PR has nothing to answer.
+- **The comments.** For each PR, fetch the review threads, the review summaries and the general PR comments in one query:
+
+  ```shell
+  gh api graphql -F owner=<owner> -F name=<repo> -F number=<pr> -f query='
+  query($owner: String!, $name: String!, $number: Int!) {
+    repository(owner: $owner, name: $name) {
+      pullRequest(number: $number) {
+        reviewThreads(first: 100) { nodes {
+          id isResolved isOutdated path line
+          comments(first: 50) { nodes { author { login __typename } body url createdAt } }
+        } }
+        reviews(first: 50) { nodes { author { login __typename } state body url } }
+        comments(first: 100) { nodes { id author { login __typename } body url } }
+      }
+    }
+  }'
+  ```
+
+  An author is a bot when `__typename` is `Bot` or the login ends in `[bot]`. Skip resolved threads, threads whose last comment is the user's own (`gh api user --jq .login`), empty review summaries, and general comments that are only status noise (CI reports, deploy previews, coverage bots) unless they ask for something.
+
+## 2. Judge
+
+For each comment, read the code it points at on the current branch head (an outdated thread may already be fixed, or may still apply on a moved line) and give it one verdict:
+
+- **Valid**: the code is wrong or worse than it should be, and the comment says how.
+- **Partly valid**: there is a real point, but the suggested change is wrong, too broad or misses something.
+- **Not valid**: the code is right as it is. Say why, with the line or behaviour that shows it.
+- **Question**: the reviewer asks something; the answer is a reply, possibly with a small clarity change.
+- **Out of scope**: right, but belongs to another task. Name the task when there is one.
+
+Bot comments get extra scepticism: a bot's claim counts only once the code confirms it. Never accept a comment because of who wrote it, and never reject one for the same reason. When a comment reports a bug you cannot confirm by reading, try to reproduce it; call the Skill tool with "diagnosing-bugs" if it is not obvious.
+
+For every valid or partly valid comment, plan the fix: what changes, in which files, and how it will be tested.
+
+## 3. First stop: agree the plan
+
+Show the user one table per PR, then stop and wait:
+
+| # | Where | Author | Verdict | Reason | Proposed fix |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `src/orders.ts:42` | reviewer-bot | Valid | ... | ... |
+
+Ask one question: go ahead with these fixes and refresh the Validation note? The user may change verdicts, drop fixes or ask for different ones. Write no code until they agree, and then only what they agreed to. Their yes also covers the Validation note refresh.
+
+## 4. Fix
+
+Work the agreed fixes on the task's branches:
+
+- Use `/tdd` where the fix lands at a seam that already has tests or was agreed; call the Skill tool with "tdd". A reported bug gets a test that fails before the fix.
+- Run typechecking and the affected test files as you go, and the full suite once at the end.
+- One commit per comment, or per group of comments that are the same change. The commit message names what was fixed, not the reviewer.
+- When all fixes are in, call the Skill tool with "code-review", with the commit before the first fix as the fixed point, so only the new commits are reviewed. Fix what it finds that is in scope.
+
+Never push in this step.
+
+## 5. Refresh the Validation note
+
+Call the Skill tool with "validation-note". Tell it the user already agreed to the update, and pass it the comments handled in this run: each one's link, verdict, and the commit that addressed it (or why nothing changed). They belong in *Needs a human look*. Relay what it reports: new scenarios, and existing ones to rerun as written.
+
+## 6. Second stop: agree the push and the replies
+
+Draft a reply for every comment from step 1, in the language the comment was written in:
+
+- **Fixed**: what changed and the commit (`Fixed in abc1234: ...`).
+- **Partly valid**: what was taken, what was not, and why.
+- **Not valid**: why the code stays as it is, pointing at the line or behaviour. Polite and short; no thanks-for-the-review filler.
+- **Question**: the answer.
+- **Out of scope**: where it will be handled.
+
+Show the user, per PR, the new commits and each comment with its drafted reply. Ask one question: push and post these replies? They may edit any reply. Push and post nothing without a yes.
+
+## 7. Push and reply
+
+On a yes:
+
+1. Push each branch. If the push is rejected because the remote moved, stop and tell the user; never force-push.
+2. Reply in each review thread:
+
+   ```shell
+   gh api graphql -f query='mutation($id: ID!, $body: String!) {
+     addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { comment { url } }
+   }' -f id=<thread id> -f body=<reply>
+   ```
+
+   A review summary or a general comment gets a general PR comment that quotes the line it answers: `gh pr comment <pr> --body <reply>`.
+3. Resolve the threads opened by a bot after replying (`resolveReviewThread(input: { threadId: $id })`). Leave threads opened by a human open, for the reviewer to resolve.
+
+## 8. Report
+
+Per PR: the commits pushed, each comment with its verdict and the link to the reply, the threads resolved, and what the Validation note refresh reported (new scenarios, and existing scenarios to rerun as written).

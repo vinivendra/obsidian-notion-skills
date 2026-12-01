@@ -1,4 +1,4 @@
-> **Personal fork.** This is a copy of [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, v1.2.3) adapted to keep specs, tickets and working notes in an Obsidian vault instead of an issue tracker. The setup, triage and wayfinder skills are removed, and [`issue-vault`](./skills/engineering/issue-vault/SKILL.md) and [`to-notion`](./skills/engineering/to-notion/SKILL.md) are added. The flow is `/grill-me` → `/to-spec` → `/to-tickets` → `/to-notion` → `/implement`; after `/to-notion`, the Notion Story and its tasks are the source of truth. Everything below the installation section is Matt Pocock's original text.
+> **Personal fork.** This is a copy of [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, v1.2.3) adapted to keep specs, tickets and working notes in an Obsidian vault instead of an issue tracker. The setup, triage and wayfinder skills are removed, and [`issue-vault`](./skills/engineering/issue-vault/SKILL.md), [`to-notion`](./skills/engineering/to-notion/SKILL.md), [`validation-note`](./skills/engineering/validation-note/SKILL.md) and [`pr-review`](./skills/engineering/pr-review/SKILL.md) are added. The flow is `/grill-me` → `/to-spec` → `/to-tickets` → `/to-notion` → `/implement` → `/pr-review`; after `/to-notion`, the Notion Story and its tasks are the source of truth. Everything below the installation section is Matt Pocock's original text.
 
 <p>
   <a href="https://www.aihero.dev/s/skills-newsletter">
@@ -160,6 +160,7 @@ Skills I use daily for code work.
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**: Break the Issue's `Spec.md`, a plan, or a conversation into tracer-bullet tickets, each declaring its blocking edges, one file per ticket in the Issue's `Tickets/` folder.
 - **[to-notion](./skills/engineering/to-notion/SKILL.md)**: Copy the Issue's Tickets into the Notion Story as self-contained tasks, add a `Solução técnica` summary to the Story, and mark `Spec.md` and the ticket files out of date. From then on Notion is the source of truth.
 - **[implement](./skills/engineering/implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing, then (on a yes) opening draft PRs and writing the task's Validation note.
+- **[pr-review](./skills/engineering/pr-review/SKILL.md)**: Work through the open review comments on a task's PRs: judge each against the code, fix the valid ones after you agree the plan, refresh the Validation note, then push and reply on GitHub once you say ok.
 
 **Model-invoked**
 

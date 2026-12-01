@@ -27,3 +27,5 @@ Then ask the user one question: push the branches and open (or update) the draft
 1. **Push and open draft PRs**, one per repo the work changed. Title: `<type>: <short summary> (PROJ-XXXX)`, where `<type>` is the conventional-commit type that fits the task (`feat`, `fix`, `refactor`, `chore` and so on) and `PROJ-XXXX` is the task's ID in Notion; leave the ID out while the task has none. Body: the link to the Notion task, when there is one, and a few lines on what the PR does. If a PR already exists for the branch, push only.
 2. **Open each changed repo in VSCode** (`code <repo path>`), with the PR's branch checked out so the GitHub Pull Requests extension shows the PR. Do this only when a PR was just opened, not on every refresh.
 3. **Write or refresh the Validation note** of each task worked in this run: call the Skill tool with "validation-note", passing the `/code-review` findings and anything tricky met along the way. Tell it the user already agreed to the update.
+
+When review comments arrive on the PRs, tell the user to run `/pr-review` to work through them.
