@@ -20,7 +20,7 @@ Before writing or rewriting the note, ask the user whether to update it, unless 
 - **The PRs.** `gh pr list --head <branch> --state all` in each repo. A repo with no PR yet gets "no PR yet" in the table; never open one from this skill.
 - **What needs attention.** Findings from `/code-review` and from the conversation (what was tricky, what was changed after review, what was left as a judgement call). If this runs in a fresh session with none of that at hand, keep the existing note's items and add only what reading the diff shows; never invent review findings.
 - **Earlier verification work.** Read `Exploration/Verification.md` before drafting the validation section: it holds verification notes taken while the problem was explored (environments, test data, traps, checks that already failed once). Skim the rest of `Exploration/` for setup that already works, such as a local harness or captured payloads, and reuse it instead of inventing a new one.
-- **The existing note**, if any, with the state of its checkboxes.
+- **The existing note**, if any, with its scenarios exactly as they are, including the character inside each checkbox.
 
 ## 2. Write
 
@@ -79,7 +79,7 @@ Leave out the task line until the task exists in Notion; add it on the first ref
 
 **5. How to validate.** Built from the task's acceptance criteria and `Exploration/Verification.md`.
 
-- **Setup:** the exact commands to bring up what the scenarios need (database, docker, local services, env vars, test data), in order, as runnable code blocks.
+- **Setup:** the exact commands to bring up what the scenarios need (database, docker, local services, env vars, test data), in order. One fenced code block per terminal, holding every command that terminal runs, with short `#` comments where useful; never split one terminal's setup across several blocks. Say above each block what the terminal is for and whether it stays running.
 - **Scenarios:** one checkbox per scenario, each with what to run or do, the exact parameters, and the expected result of every step. Put the commands in a fenced code block, one command per line with a blank line between steps, and a short trailing `#` comment where a step's purpose is not obvious. Keep inline code for names and values in the prose (files, fields, expected output), not for commands to run.
 
   ````markdown
@@ -98,18 +98,19 @@ Leave out the task line until the task exists in Notion; add it on the first ref
 - **Prefer manual checks to automated tests.** The user validates by hand, so a scenario should exercise the behaviour directly (call the endpoint, run the job, read the database) rather than tell the user to run a test. When an automated test covers something, turn it into a manual check whenever that is reasonable: reproduce the test's setup and steps with the commands above and state what to look for. Only when a manual version is impossible (for example, the behaviour depends on a clock, a failure that can't be forced locally, or a service unreachable from the user's machine) or would take far more setup than it is worth, make the scenario a link to the test in the code (the PR's file view or a permalink to the lines) plus a sentence or two on what the test sets up and what it asserts, so the user can judge it by reading it. Do not ask the user to run the suite; that goes under *Already run by the agent*.
 - **Already run by the agent:** a plain list (not checkboxes) of the automated checks already run, such as the test suite and typecheck, with their result and the commit they ran on.
 
-The checkboxes belong to the user. Never tick one. On a refresh:
+The checkboxes belong to the user. They mark them with several characters (`[ ]`, `[x]`, `[-]`, `[/]` and others), each with its own meaning to them. Never write, change or remove any of them. On a refresh, existing scenarios stay exactly as they are, text and checkbox alike:
 
-- A scenario whose code and expectations did not change keeps its state.
-- A ticked scenario whose code changed since it was ticked is unticked and gets `(re-validate: changed in <sha>)`.
-- A scenario that no longer applies is removed; a new one is added unticked.
+- A scenario that should be rerun exactly as written (its code changed but the steps and expectations did not): leave it untouched and tell the user in the chat which ones to rerun and why.
+- A scenario whose steps or expectations change, even slightly: leave the old one untouched and add a new scenario with the next free number, unchecked (`[ ]`), marked *(new in `<sha>`)*.
+- A scenario that no longer applies: leave it untouched and say so in the chat.
+- New behaviour gets new scenarios, numbered after the last existing one.
 
 **6. Not in this task.** What the task explicitly leaves to other tasks, when that would otherwise surprise a reviewer.
 
 ### Refreshing
 
-Rewrite the note from the current accumulated diff; do not append a section for the new commits. Keep the user's checkbox state as above, and keep any text the user added by hand unless it is now wrong (then ask). Update `reflects` last.
+Rewrite the note from the current accumulated diff; do not append a section for the new commits. The exception is the scenarios in *How to validate*: existing ones are never edited, only added to, as above. Keep any other text the user added by hand unless it is now wrong (then ask). Update `reflects` last.
 
 ## 3. Report
 
-Say where the note is, whether it is new or refreshed, and which scenarios now need (re-)validation.
+Say where the note is, whether it is new or refreshed, which new scenarios were added, which existing scenarios should be rerun as written (and why), and which no longer apply.
