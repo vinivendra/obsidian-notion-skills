@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker).
+description: Break the Issue's Spec.md, a plan, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, written one file per ticket into the Issue's Tickets folder in the Obsidian vault, or as tasks on the Notion Story once the Issue is in Notion.
 disable-model-invocation: true
 ---
 
@@ -8,13 +8,26 @@ disable-model-invocation: true
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Call the Skill tool with "issue-vault" for where Issues live, how to find the current one, and the rules for writing Tickets.
+
+## If the Issue is already in Notion
+
+If issue-vault says the Issue is Notion-owned, the Tickets are the Story's tasks in Notion and the local `Tickets/` folder is frozen: never edit it or add files to it. Follow issue-vault's `NOTION.md`. Run the process below with these changes:
+
+- **Gather** from the Story (including `Solução técnica`) and its tasks instead of `Spec.md` and `Tickets/`, plus the conversation and any new Exploration notes.
+- **Quiz** on the change, not the whole breakdown: tasks to add, tasks whose content or blockers change, tasks to drop. Leave tasks that are `In progress` or later alone unless the user says otherwise, and never delete a task: propose moving it out of scope and let the user decide.
+- **Write** to Notion in Portuguese, in the task format from `NOTION.md`: create new tasks blockers first, update changed ones in place, and update the `Solução técnica` mentions and `Ordem` bullet to match.
 
 ## Process
 
 ### 1. Gather context
 
-Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments.
+Find the current Issue and read its `Spec.md`: that is the default source. If the user passes a different reference (a path or a URL) as an argument, read that instead. With no Spec, work from whatever is already in the conversation context.
+
+Read the Issue's `ℹ️` note too, and look for two sections (issue-vault describes them):
+
+- **`Tickets`**: the user's notes for this skill. Follow them when slicing and writing the tickets.
+- **`To do`**: before drafting the breakdown, list every open item that the tickets depend on (a decision not yet made, a fact not yet confirmed) and remind the user of them. Ask whether to go ahead anyway. Do not put an unresolved item into a ticket on your own: ask the user, item by item, whether it should be carried into the ticket it affects. Write the ones they approve in plain words, not as a pointer to the note. Leave unrelated items out, and never tick or edit the list yourself.
 
 ### 2. Explore the codebase (optional)
 
@@ -55,41 +68,25 @@ Ask the user:
 
 Iterate until the user approves the breakdown.
 
-### 5. Publish the tickets to the configured tracker
+### 5. Write the tickets to the vault
 
-Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
+Write one file per approved ticket into the Issue's `Tickets/` folder, named `<NN> - <Title>.md`, numbered from `01` in dependency order (blockers first). One ticket per file, never a single combined file. Keep `/ \ : # ^ [ ] |` out of the title, because it becomes a file name.
 
-- **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
-- **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking / sub-issue relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.
+Use the template below. Under `## Blocked by`, link each blocking ticket with a vault-path wikilink.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
-Do NOT close or modify any parent issue.
+Do NOT modify `Spec.md`.
 
-<local-ticket-template>
+<ticket-template>
 
-# <NN>: <Ticket title>
-
-**What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
-
-**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
-
-**Status:** ready-for-agent
-
-- [ ] Acceptance criterion 1
-- [ ] Acceptance criterion 2
-
-</local-ticket-template>
-
-<issue-template>
-
-## Parent
-
-A reference to the parent issue on the tracker (if the source was an existing issue, otherwise omit this section).
+---
+status: todo
+---
 
 ## What to build
 
-The end-to-end behaviour this ticket makes work, from the user's perspective, not layer-by-layer implementation.
+The end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
 
 ## Acceptance criteria
 
@@ -98,8 +95,10 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 
 ## Blocked by
 
-- A reference to each blocking ticket, or "None (can start immediately)".
+- [[Issues/<Issue name>/Tickets/<NN> - <Title>|<NN> - <Title>]] for each blocking ticket, or "None (can start immediately)".
 
-</issue-template>
+</ticket-template>
 
-In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+Tickets are **portable**: `/to-notion` will copy them into Notion as tasks, and neither the Exploration files nor the full Spec will go with them (the Story only gets a short summary). So each ticket must stand on its own **without** the Spec: write into it every decision, rule, constraint, payload, test approach and out-of-scope note from the Spec that its implementer needs, rather than referring to the Spec. Never link to `Exploration/`, the `ℹ️` note, or a local path; inline the detail the implementer needs.
+
+Avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.

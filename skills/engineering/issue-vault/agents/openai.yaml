@@ -1,0 +1,3 @@
+interface:
+  display_name: "Issue Vault"
+  short_description: "Where specs and tickets live in the vault"

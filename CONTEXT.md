@@ -1,30 +1,46 @@
-# Matt Pocock Skills
+# Obsidian Skills
 
-A collection of agent skills (slash commands and behaviors) loaded by Claude Code. Skills are organized into buckets and consumed by per-repo configuration emitted by `/setup-matt-pocock-skills`.
+A personal fork of Matt Pocock's agent skills, loaded by Claude Code. The skills keep their working files in one Obsidian vault, described by the `issue-vault` skill.
 
 ## Language
 
-**Issue tracker**:
-The tool that hosts a repo's issues: GitHub Issues, Linear, a local `.scratch/` markdown convention, or similar. Skills like `to-tickets`, `to-spec`, and `triage` read from and write to it.
-_Avoid_: backlog manager, backlog backend, issue host
+**Vault**:
+The Obsidian vault (its path is set per user; see `issue-vault`) that holds every Issue and each repo's domain docs.
+_Avoid_: issue tracker, backlog
 
 **Issue**:
-A single tracked unit of work inside an **Issue tracker**: a bug, task, spec, or slice produced by `to-tickets`.
-_Avoid_: ticket (use only when quoting external systems that call them tickets, or for a **Decision ticket**, see below)
+One piece of work the user is doing, held as a folder under `Issues/` in the **Vault**. It originates from a **Story** in the team's Notion.
+_Avoid_: feature
 
-**Decision ticket**:
-A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* whose resolution is a decision, not a slice of a build to execute. The **decision** qualifier is what keeps it distinct from an implementation ticket; `wayfinder` introduces the term, then uses "ticket".
+**Exploration**:
+The folder inside an **Issue** for every working file produced while the problem is being explored. It stays local and is never copied to Notion.
 
-**Triage role**:
-A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
+**Spec**:
+The `Spec.md` file of an **Issue**: the condensed, self-contained statement of the problem and the decisions, written by `to-spec`.
+
+**Ticket**:
+One tracer-bullet slice of a **Spec**, held as a file in the **Issue**'s `Tickets/` folder, written by `to-tickets`.
+_Avoid_: issue (an **Issue** is the whole folder)
+
+**Story**:
+The page in the team's Notion board that an **Issue** originates from. After **hand-over** it holds the **Solução técnica** and is linked to the **Tasks**.
+
+**Task**:
+A page in the team's Notion Tasks database, linked to a **Story**. After **hand-over**, each **Ticket** lives on as one self-contained **Task**, written in Portuguese.
+
+**Solução técnica**:
+The last section of a **Story**: a short summary of the **Spec** for the team, mentioning the **Tasks** that build each part.
+
+**Hand-over**:
+The `to-notion` step that copies the **Tickets** into **Tasks**, writes the **Solução técnica**, and marks the **Spec** and **Tickets** out of date. Before it an **Issue** is vault-owned; after it, Notion-owned.
+
+**Portable**:
+The property of a **Spec** or **Ticket** that its body makes sense without any local-only file, because it will be copied to Notion.
 
 ## Relationships
 
-- An **Issue tracker** holds many **Issues**
-- An **Issue** carries one **Triage role** at a time
-- A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
-
-## Flagged ambiguities
-
-- "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
-- "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
+- The **Vault** holds many **Issues**
+- An **Issue** has one **Exploration** folder, at most one **Spec**, and many **Tickets**
+- A **Ticket** may be blocked by other **Tickets** of the same **Issue**
+- A **Spec** and its **Tickets** are **Portable**; **Exploration** is not
+- After **hand-over**, each **Ticket** becomes one **Task** on the **Story**, and the **Spec** is condensed into the **Solução técnica**; **Exploration** and `Grilling.md` stay in the **Vault** and remain valid

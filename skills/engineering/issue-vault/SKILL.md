@@ -1,0 +1,139 @@
+---
+name: issue-vault
+description: Where Issues, Specs, Tickets, Exploration and Validation notes live, in the Obsidian vault and, once handed over, in the Notion Story and its tasks, and the rules for reading and writing them. Use whenever work touches an Issue's Spec.md, Tickets, Exploration or Validation folder, its Notion Story or tasks, when a skill needs to find the current Issue, or when the user mentions the vault, an Issue folder, or a ticket's status.
+---
+
+# Issue Vault
+
+All specs, tickets, exploration and validation notes live in one Obsidian vault, not in the code repo. The vault path is personal, so these skills do not hard-code it: below, `<vault>` stands for it. Find it in this order:
+
+1. A line `Issue vault: <path>` in the user's Claude Code instructions (usually `~/.claude/CLAUDE.md`, which is already in context).
+2. The path already established earlier in this conversation.
+3. Otherwise ask the user once. Then offer to add the line `Issue vault: <path>` to `~/.claude/CLAUDE.md`, so later sessions do not ask again.
+
+All paths below are relative to `<vault>`.
+
+The vault is plain markdown on disk. Read and write it with the normal file tools. Paths contain spaces, accents and emoji, so quote them in shell commands.
+
+## Layout
+
+```
+Issues/
+└── <Issue name>/
+    ├── ℹ️ <Issue name>.md      ← the user's own organising note (read-only)
+    ├── Exploration/            ← working files while the problem is explored
+    │   ├── Plan.md
+    │   ├── Verification.md     ← verification notes taken while exploring
+    │   ├── Future Directions.md
+    │   ├── Grilling.md         ← decisions from /grill-me, read by /to-spec
+    │   └── ...                 ← research, logs, traces, handoffs
+    ├── Spec.md                 ← the condensed spec (frozen once in Notion)
+    ├── Tickets/
+    │   ├── 01 - <Title>.md
+    │   └── 02 - <Title>.md
+    └── Validation/             ← one note per implemented task, by /validation-note
+        └── 01 - PROJ-123 - <Short name>.md
+```
+
+Each Issue starts as a page in the team's Notion, and the user creates its folder. Never create an Issue folder unless the user asks. Create `Exploration/`, `Spec.md`, `Tickets/` and `Validation/` lazily, when there is something to put in them.
+
+## Rules
+
+### The `ℹ️` note is read-only
+
+The file whose name starts with `ℹ️ ` is the user's personal organising note. Read it freely: it is the best source of context and usually holds the link to the Notion page. Never edit, move or rename it unless the user gives permission in this conversation, for that specific change.
+
+The note may carry sections addressed to the skills. Match headings at any level, ignoring case:
+
+- **`Spec`** and **`Tickets`**: the user's standing notes for whichever skill writes that artifact (what to include or leave out, structure, language, granularity). Treat them as instructions from the user, and where they conflict with a skill's defaults, the note wins.
+- **`To do`**: the user's own checklist. Ignore items marked `- [x]` (done) or `- [-]` (dropped). Every other item is open, whatever its marker (`- [ ]`, `- [/]`, or anything else). An open item may be something the user has to do or decide before the work can move on.
+
+### Exploration is the working area
+
+Anything produced while the problem is being explored goes in `Exploration/`: plans, verification notes, research, logs, traces, handoffs, prototype write-ups. Not the code repo, and not a temp directory.
+
+Before creating a file, look at what is already there. Update the existing `Plan.md` instead of writing a near-duplicate beside it.
+
+`Verification.md` holds the verification notes taken during exploration (environments, test data, traps, checks already tried). It stays there once implementation starts; the Validation notes read it rather than replace it.
+
+### Validation is the reviewer's tour
+
+Once a task is implemented, `Validation/` holds one note per task explaining what its branches changed and how to check it by hand. The `validation-note` skill writes and refreshes them, and owns their format.
+
+- **Name:** `NN - PROJ-XXXX - <Short name>.md`. `NN` is the ticket's number (for a task that exists only in Notion, the next free number); `PROJ-XXXX` is the task's ID in Notion; the short name is a few English words. While the task has no ID yet, use `NN - <Short name>.md`, and rename the note (fixing any wikilinks to it) once the ID exists.
+- **Local:** like `Exploration/`, it is never copied to Notion, so it may link `Exploration/` files and local paths. Specs and Tickets must still not link to it.
+- **Never a work log:** a note describes the accumulated state of the task's branches, not one commit after another.
+
+### Notion takes over after `/to-notion`
+
+An Issue moves through two phases:
+
+1. **Vault-owned.** `/grill-me`, `/to-spec` and `/to-tickets` write `Grilling.md`, `Spec.md` and `Tickets/` here.
+2. **Notion-owned.** `/to-notion` copies the Tickets into the Notion Story as tasks, adds a `Solução técnica` summary to the Story, and marks `Spec.md` and the ticket files with an out-of-date banner. From then on the Spec and Tickets are read and changed only in Notion, always in Portuguese. `Exploration/`, `Grilling.md` and the `ℹ️` note stay valid and writable.
+
+Before reading or writing a Spec or Ticket, check which phase the Issue is in. If it is Notion-owned, or you are about to write to Notion, read [NOTION.md](./NOTION.md) first: it defines the banner, where the Story and its tasks are, and the format for writing them.
+
+### Spec and Tickets are portable
+
+`Spec.md` and every file in `Tickets/` will be copied into Notion for the team by `/to-notion`. `Exploration/` and the `ℹ️` note will not be copied. Only a short summary of the Spec goes to Notion, so each Ticket must also carry everything its implementer needs from the Spec. So the body of a Spec or Ticket must make sense to a teammate who has nothing else:
+
+- No links or references to `Exploration/` files, the `ℹ️` note, or any local path. "See the trace" is a dead end in Notion.
+- When a decision rests on evidence that lives in `Exploration/`, inline the part that matters, trimmed to the minimum (the three log lines, the measured number, the error payload), and say what it shows.
+- Allowed links: the Spec and its sibling Tickets, and URLs a teammate can open (Notion, Figma, the repo host, dashboards).
+- Frontmatter is local bookkeeping. Nothing a reader needs may live only there.
+
+Link between the Spec and its Tickets with vault-path wikilinks and an alias, because note names repeat across Issues:
+
+```
+[[Issues/<Issue name>/Tickets/01 - <Title>|01 - <Title>]]
+[[Issues/<Issue name>/Spec|Spec]]
+```
+
+## Finding the current Issue
+
+Resolve the Issue in this order, and stop at the first hit:
+
+1. The user named it, or passed a path inside its folder.
+2. It was already established earlier in this conversation.
+3. A `Spec.md` whose frontmatter matches the current code repo and branch: `repos` contains the repo's folder name and `branch` contains the output of `git branch --show-current`. Search with `grep -l` over `Issues/*/Spec.md`.
+4. Otherwise list the folders in `Issues/` and ask the user which one. Do not guess from a loose name match.
+
+## Spec frontmatter
+
+```yaml
+---
+repos:
+  - mobile-app
+branch:
+  - feat/payment-error-screen
+---
+```
+
+`repos` lists the code repos the Issue touches (folder names). `branch` lists the working branch names. Both are lists so an Issue can span repos. Fill in whatever is known when the Spec is written; whoever starts implementation adds the branch if it is missing.
+
+## Ticket state
+
+This section covers vault-owned Issues. In a Notion-owned Issue, a ticket's state is its task's `Status` property in Notion, and the frozen local `status` is ignored.
+
+Each ticket file carries one frontmatter property:
+
+```yaml
+---
+status: todo
+---
+```
+
+`status` is one of `todo`, `in-progress`, `done`.
+
+Blocking edges live in the ticket **body**, under a `## Blocked by` heading, as wikilinks to sibling tickets. They are in the body, not the frontmatter, because a teammate reading the ticket in Notion needs them.
+
+- **Unblocked**: every ticket it lists under `## Blocked by` is `done`.
+- **Frontier**: the tickets that are `todo` and unblocked. The lowest number goes first.
+- **Claim**: set `status: in-progress` and save, before any work.
+- **Finish**: tick the acceptance criteria that now hold, then set `status: done`.
+
+Notes taken while working a ticket go in `Exploration/`, not in the ticket. The ticket states what to build; it is not a work log.
+
+## Domain docs
+
+The glossary (`CONTEXT.md`) and ADRs for a code repo live in the same vault, under `Tech/<repo>/`. Call the Skill tool with "domain-modeling" for the layout and formats.

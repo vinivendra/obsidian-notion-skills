@@ -1,14 +1,32 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "Condense the current conversation and the Issue's Exploration notes into Spec.md in the Obsidian vault (or, once the Issue is in Notion, into the Story's Solução técnica and its tasks): no interview, just synthesis of what's already known."
 disable-model-invocation: true
 ---
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
+This skill takes the current conversation context, the Issue's Exploration notes and codebase understanding, and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Call the Skill tool with "issue-vault" for where Issues live, how to find the current one, and the rules for writing a Spec.
+
+## If the Issue is already in Notion
+
+If issue-vault says the Issue is Notion-owned, `Spec.md` is frozen: never edit it. The Spec now lives in Notion as the Story's `Solução técnica` plus the detail inside each task. Follow issue-vault's `NOTION.md` and:
+
+1. Gather as in step 0 below, and also fetch the Story and its tasks.
+2. Work out what the conversation and the new Exploration notes (usually a fresh `Grilling.md`) change: in the `Solução técnica`, and in each task whose content depends on a changed decision.
+3. Show the user, in Portuguese, the new `Solução técnica` as a diff against the current one, and list each affected task with what would change in it. Get a yes, then write both. Tasks stay self-contained: a changed decision is rewritten inside every task that relies on it.
+4. If the change needs tasks added, removed or re-sliced, write only the `Solução técnica` and tell the user to run `/to-tickets` for the rest.
+
+Skip the rest of this skill.
 
 ## Process
+
+0. Find the current Issue. Read its `ℹ️` note and every markdown file in `Exploration/` (`Plan.md`, `Verification.md`, `Future Directions.md` and whatever else is there). Read `Exploration/Grilling.md` first if it exists: it is the record of decisions settled in a `/grill-me` session, so its **Decisions** feed the spec's decisions directly, and every item still under **Open questions** is treated like an open `To do` item below. Open the raw artifacts (logs, traces) only as far as you need to pull out evidence. Where the notes disagree with each other or with the conversation, the conversation wins; tell the user about each contradiction you resolved.
+
+   In the `ℹ️` note, look for two sections (issue-vault describes them):
+
+   - **`Spec`**: the user's notes for this skill. Follow them when writing the spec.
+   - **`To do`**: before writing anything, list every open item that the spec depends on (a decision not yet made, a fact not yet confirmed, a check not yet run) and remind the user of them. Ask whether to go ahead anyway. Do not put an unresolved item into the spec on your own: ask the user, item by item, whether it should be recorded there as an open question. Record the ones they approve in plain words, not as a pointer to the note. Leave unrelated items out, and never tick or edit the list yourself.
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
@@ -16,7 +34,9 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below and save it as `Spec.md` in the Issue's folder, with the `repos` and `branch` frontmatter filled in as far as you know them. If a `Spec.md` already exists, tell the user what would change and get a yes before replacing it.
+
+The spec is **portable**: `/to-notion` will later summarise it into the Notion Story and fold its detail into the tasks, and the Exploration files will not go anywhere. Condense them, don't point at them. A reader who has only the spec must be able to follow every decision, so inline the evidence a decision rests on, trimmed to the part that matters, and never link to `Exploration/`, the `ℹ️` note, or a local path. The Exploration files stay where they are; do not delete or edit them.
 
 <spec-template>
 

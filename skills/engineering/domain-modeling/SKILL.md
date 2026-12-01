@@ -9,35 +9,33 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
-Most repos have a single context:
+Domain docs live in the Obsidian vault, not in the code repo. The repos are shared with a team; these docs are the user's own. Each repo gets one folder, named after the repo's folder:
 
 ```
-/
+<vault>/Tech/<repo>/
 ├── CONTEXT.md
-├── docs/
-│   └── adr/
-│       ├── 0001-event-sourced-orders.md
-│       └── 0002-postgres-for-write-model.md
-└── src/
+└── adr/
+    ├── 0001-event-sourced-orders.md
+    └── 0002-postgres-for-write-model.md
 ```
 
-If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives:
+If a `CONTEXT-MAP.md` exists in that folder, the repo has multiple contexts. The map points to one subfolder per context:
 
 ```
-/
+Tech/<repo>/
 ├── CONTEXT-MAP.md
-├── docs/
-│   └── adr/                          ← system-wide decisions
-├── src/
-│   ├── ordering/
-│   │   ├── CONTEXT.md
-│   │   └── docs/adr/                 ← context-specific decisions
-│   └── billing/
-│       ├── CONTEXT.md
-│       └── docs/adr/
+├── adr/                              ← system-wide decisions
+├── ordering/
+│   ├── CONTEXT.md
+│   └── adr/                          ← context-specific decisions
+└── billing/
+    ├── CONTEXT.md
+    └── adr/
 ```
 
-Create files lazily: only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+Create files lazily: only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `adr/` exists, create it when the first ADR is needed.
+
+If the code repo itself holds a `CONTEXT.md` or a `docs/adr/` that the team maintains, read them as well, but never write to them unless the user asks.
 
 ## During the session
 

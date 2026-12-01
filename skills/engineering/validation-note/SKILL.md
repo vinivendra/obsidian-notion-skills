@@ -1,0 +1,115 @@
+---
+name: validation-note
+description: Write or refresh the Validation note for one task of an Issue in the Obsidian vault, a reviewer-facing tour of everything the task's branches changed (PR links, Mermaid flow diagrams, file-by-file roles, the parts that need a human look) and a step-by-step validation checklist. Use after implementing or committing changes on a branch tied to an Issue's ticket or task, after addressing review feedback, when a Validation note's recorded commits no longer match the branch heads, or when the user asks to summarise, explain or document an implementation, or how to verify or test it.
+---
+
+# Validation note
+
+One note per task, in the Issue's `Validation/` folder, that lets the user understand what the task's branches changed and check it by hand. It always describes the **accumulated** state of the branches, never a log of commits.
+
+Call the Skill tool with "issue-vault" for where Issues live, how to find the current one, the `Validation/` naming rule, and how to tell whether the Issue is Notion-owned (then read the task from Notion, per its `NOTION.md`).
+
+## Ask first
+
+Before writing or rewriting the note, ask the user whether to update it, unless they already said yes to that in their latest message (for example by answering the combined question `implement` asks at the end). Say whether it is a new note or a refresh, and which commits it would now cover.
+
+## 1. Gather
+
+- **The task.** Find the ticket (vault-owned) or the Notion task (Notion-owned) this work belongs to: its number, its `PROJ-XXXX` ID if it has one, its title, what it asks for and its acceptance criteria.
+- **The branches.** Every repo the task touched, from the Spec frontmatter (`repos`, `branch`) and the existing note's frontmatter. Repos are usually siblings of the current one (`~/Development/<repo>`); if one is not found, ask. For each repo, the diff is `git diff <merge-base>...HEAD` against the repo's default branch, and the commit list is `git log <merge-base>..HEAD`.
+- **The PRs.** `gh pr list --head <branch> --state all` in each repo. A repo with no PR yet gets "no PR yet" in the table; never open one from this skill.
+- **What needs attention.** Findings from `/code-review` and from the conversation (what was tricky, what was changed after review, what was left as a judgement call). If this runs in a fresh session with none of that at hand, keep the existing note's items and add only what reading the diff shows; never invent review findings.
+- **Earlier verification work.** Read `Exploration/Verification.md` before drafting the validation section: it holds verification notes taken while the problem was explored (environments, test data, traps, checks that already failed once). Skim the rest of `Exploration/` for setup that already works, such as a local harness or captured payloads, and reuse it instead of inventing a new one.
+- **The existing note**, if any, with the state of its checkboxes.
+
+## 2. Write
+
+Path: `Validation/NN - PROJ-XXXX - <Short name>.md`, as `issue-vault` defines it. Write in English. The note is local, so links to `Exploration/` files and local paths are fine.
+
+### Frontmatter
+
+```yaml
+---
+task: PROJ-123
+repos:
+  - repo: library-api
+    branch: feat/PROJ-123/overdue-reminders
+    reflects: 73be177e
+  - repo: notifications
+    branch: feat/PROJ-123/overdue-reminder-email
+    reflects: e75bf3a
+---
+```
+
+`reflects` is the branch head the note describes. Any session can compare it with `git rev-parse HEAD` to tell whether the note is stale. Omit `task` while the task has no ID.
+
+### Body
+
+```markdown
+# NN · PROJ-XXXX: <Short name>
+
+Task: [<task title>](<Notion task URL>)
+
+| Repo | Branch | PR |
+| --- | --- | --- |
+| <repo> | `<branch>` | [#123 <PR title>](<PR URL>) |
+
+## 1. What this task does
+## 2. How it fits together
+## 3. File by file
+## 4. Needs a human look
+## 5. How to validate
+## 6. Not in this task        (optional)
+```
+
+Leave out the task line until the task exists in Notion; add it on the first refresh after it does.
+
+**1. What this task does.** One paragraph on the problem and the behaviour the task adds, then a short bullet list of the pieces it builds.
+
+**2. How it fits together.** The macro view, as Mermaid diagrams, followed by a few sentences on the paths they show. Obsidian renders them in a narrow column, so keep them thin and top-down:
+
+- `flowchart TD` or `sequenceDiagram`, never `LR`.
+- At most about three nodes side by side. When a diagram grows wide, split it into several small ones, one per path or scenario.
+- Short labels; break long ones with `<br/>`. Put payloads and parameters on edges only when they explain the flow.
+- Show the existing parts the change plugs into (tables, queues, callers), not only the new code.
+
+**3. File by file.** Grouped by repo, one table per repo: each changed file and its role, and how it relates to the others. Group by commit only when that really helps (for example, a release order that differs between commits); otherwise the reader should never need to know how the work was split into commits.
+
+**4. Needs a human look.** One subsection per item: the parts that were tricky, what review found and how it was resolved, judgement calls, risks, and anything a reviewer should read closely. Each says where in the code it lives and why it matters.
+
+**5. How to validate.** Built from the task's acceptance criteria and `Exploration/Verification.md`.
+
+- **Setup:** the exact commands to bring up what the scenarios need (database, docker, local services, env vars, test data), in order, as runnable code blocks.
+- **Scenarios:** one checkbox per scenario, each with what to run or do, the exact parameters, and the expected result of every step. Put the commands in a fenced code block, one command per line with a blank line between steps, and a short trailing `#` comment where a step's purpose is not obvious. Keep inline code for names and values in the prose (files, fields, expected output), not for commands to run.
+
+  ````markdown
+  - [ ] **S1. A loan past its due date gets one reminder**
+    - Run:
+  ```shell
+  ./scripts/seed.sh overdue-loan # One loan, due yesterday
+
+  curl -s -X POST localhost:8080/jobs/reminders
+
+  curl -s -X POST localhost:8080/jobs/reminders # Second run, same day
+  ```
+    - Expect: the first run answers `{"sent":1}`, the second `{"sent":0}`; the loan's `lastReminderAt` is today.
+  ````
+
+- **Prefer manual checks to automated tests.** The user validates by hand, so a scenario should exercise the behaviour directly (call the endpoint, run the job, read the database) rather than tell the user to run a test. When an automated test covers something, turn it into a manual check whenever that is reasonable: reproduce the test's setup and steps with the commands above and state what to look for. Only when a manual version is impossible (for example, the behaviour depends on a clock, a failure that can't be forced locally, or a service unreachable from the user's machine) or would take far more setup than it is worth, make the scenario a link to the test in the code (the PR's file view or a permalink to the lines) plus a sentence or two on what the test sets up and what it asserts, so the user can judge it by reading it. Do not ask the user to run the suite; that goes under *Already run by the agent*.
+- **Already run by the agent:** a plain list (not checkboxes) of the automated checks already run, such as the test suite and typecheck, with their result and the commit they ran on.
+
+The checkboxes belong to the user. Never tick one. On a refresh:
+
+- A scenario whose code and expectations did not change keeps its state.
+- A ticked scenario whose code changed since it was ticked is unticked and gets `(re-validate: changed in <sha>)`.
+- A scenario that no longer applies is removed; a new one is added unticked.
+
+**6. Not in this task.** What the task explicitly leaves to other tasks, when that would otherwise surprise a reviewer.
+
+### Refreshing
+
+Rewrite the note from the current accumulated diff; do not append a section for the new commits. Keep the user's checkbox state as above, and keep any text the user added by hand unless it is now wrong (then ask). Update `reflects` last.
+
+## 3. Report
+
+Say where the note is, whether it is new or refreshed, and which scenarios now need (re-)validation.

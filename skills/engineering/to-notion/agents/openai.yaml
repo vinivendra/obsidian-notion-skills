@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Notion"
+  short_description: "Hand the spec and tickets over to Notion"
+policy:
+  allow_implicit_invocation: false
