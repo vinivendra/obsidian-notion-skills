@@ -24,8 +24,10 @@ Commit your work to the current branch.
 
 Then ask the user one question: push the branches and open (or update) the draft PRs, and write or refresh the Validation notes? Do none of it without a yes, and do only the parts they agree to.
 
-1. **Push and open draft PRs**, one per repo the work changed. Title: `<type>: <short summary> (PROJ-XXXX)`, where `<type>` is the conventional-commit type that fits the task (`feat`, `fix`, `refactor`, `chore` and so on) and `PROJ-XXXX` is the task's ID in Notion; leave the ID out while the task has none. Body: the link to the Notion task, when there is one, and a few lines on what the PR does. If a PR already exists for the branch, push only.
+1. **Push and open draft PRs**, one per repo the work changed. Always open them as drafts; they leave draft only when ready for human review. If the user's setup names a PR skill (in `issue-flow`'s `config.local.md` or the user's own instructions), open them with it. Title: `<type>: <short summary> (PROJ-XXXX)`, where `<type>` is the conventional-commit type that fits the task (`feat`, `fix`, `refactor`, `chore` and so on) and `PROJ-XXXX` is the task's ID in Notion; leave the ID out while the task has none. Body: the link to the Notion task, when there is one, and a few lines on what the PR does. If a PR already exists for the branch, push only.
 2. **Open each changed repo in VSCode** (`code <repo path>`), with the PR's branch checked out so the GitHub Pull Requests extension shows the PR. Do this only when a PR was just opened, not on every refresh.
 3. **Write or refresh the Validation note** of each task worked in this run: call the Skill tool with "validation-note", passing the `/code-review` findings and anything tricky met along the way. Tell it the user already agreed to the update.
 
-When review comments arrive on the PRs, tell the user to run `/pr-review` to work through them.
+When this run was started by `/issue-flow`, follow the stages and approvals its prompt gives instead of asking, and report back to it rather than suggesting next steps.
+
+When review comments arrive on the PRs, tell the user to run `/pr-review` (or `/issue-flow`, when the Issue has a Hub) to work through them. Refer to tasks and PRs by their letters when the Hub has them (`A PROJ-123`, `A OS #18`).

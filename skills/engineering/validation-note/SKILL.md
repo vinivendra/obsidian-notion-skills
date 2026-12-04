@@ -24,7 +24,7 @@ Before writing or rewriting the note, ask the user whether to update it, unless 
 
 ## 2. Write
 
-Path: `Validation/NN - PROJ-XXXX - <Short name>.md`, as `issue-vault` defines it. Write in English. The note is local, so links to `Exploration/` files and local paths are fine.
+Path: `Validation/<L> - PROJ-XXXX - <Short name>.md`, as `issue-vault` defines it (the task's letter from the Hub; the ticket number before hand-over). Write in English. The note is local, so links to `Exploration/` files and local paths are fine.
 
 ### Frontmatter
 
@@ -46,13 +46,13 @@ repos:
 ### Body
 
 ```markdown
-# NN · PROJ-XXXX: <Short name>
+# <L> · PROJ-XXXX: <Short name>
 
 Task: [<task title>](<Notion task URL>)
 
 | Repo | Branch | PR |
 | --- | --- | --- |
-| <repo> | `<branch>` | [#123 <PR title>](<PR URL>) |
+| <repo> | `<branch>` | [<L> <INITIALS> #123](<PR URL>) <PR title> |
 
 ## 1. What this task does
 ## 2. How it fits together
@@ -62,7 +62,7 @@ Task: [<task title>](<Notion task URL>)
 ## 6. Not in this task        (optional)
 ```
 
-Leave out the task line until the task exists in Notion; add it on the first refresh after it does.
+Leave out the task line until the task exists in Notion; add it on the first refresh after it does. PR references use the letter form from `issue-vault` (`A OS #18`); before hand-over, `#123` alone.
 
 **1. What this task does.** One paragraph on the problem and the behaviour the task adds, then a short bullet list of the pieces it builds.
 

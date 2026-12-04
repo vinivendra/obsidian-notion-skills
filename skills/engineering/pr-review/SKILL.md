@@ -1,18 +1,28 @@
 ---
 name: pr-review
-description: "Work through the open review comments, from bots and humans, on a task's PRs: judge each one, fix the valid ones, refresh the Validation note, then push and reply on GitHub once the user says ok."
+description: "Work through the open review comments, from bots and humans, on the PRs of one task or a whole Issue: judge each one, fix the valid ones, refresh the Validation notes, then push and reply on GitHub once the user says ok. Runs whole, or one stage at a time under /issue-flow."
 disable-model-invocation: true
 ---
 
 # PR review
 
-Answer the review comments left on the PRs of one task. Every comment gets a verdict checked against the code, valid ones get a fix, and every thread gets a reply. The skill stops twice for the user: before writing any code, and before anything leaves the machine.
+Answer the review comments left on a set of PRs. Every comment gets a verdict checked against the code, valid ones get a fix, and every thread gets a reply. The skill stops twice for the user: before writing any code, and before anything leaves the machine.
 
 Call the Skill tool with "issue-vault" for where Issues live and how to find the current one and its task.
 
+## Scope and stages
+
+- **Scope.** By default, the PRs of the task the current branch belongs to. The user or `/issue-flow` may instead name a set of PRs, or "every open PR of the Issue" (from the Hub's task table). Each step below then runs over every PR in scope, and each stop shows all of them in one message, grouped by PR reference (`A OS #18`), with items numbered across the whole message so the user can answer in one reply.
+- **Stages.** Run whole, the skill goes from step 1 to step 8. `/issue-flow` runs it one stage at a time, in separate workers, and makes the stops itself:
+  - **Judge**: steps 1 and 2, then return the step 3 tables instead of asking. Change nothing.
+  - **Fix**: steps 4 and 5 for the fixes the user agreed to (given in the prompt). Never push.
+  - **Reply**: step 7 for the replies the user approved (given in the prompt), then step 8.
+
+  In a stage, do only that stage and report back.
+
 ## 1. Gather
 
-- **The task and its branches.** Find the current Issue and the task the branch belongs to. Its repos and branches come from the Spec frontmatter and the task's Validation note.
+- **The PRs in scope and their branches.** Find the current Issue and the task or tasks in scope. Their repos and branches come from the Hub, the Spec frontmatter and the tasks' Validation notes.
 - **The PRs.** In each repo, `gh pr list --head <branch> --state open`. A repo with no open PR has nothing to answer.
 - **The comments.** For each PR, fetch the review threads, the review summaries and the general PR comments in one query:
 
@@ -60,7 +70,7 @@ Ask one question: go ahead with these fixes and refresh the Validation note? The
 
 ## 4. Fix
 
-Work the agreed fixes on the task's branches:
+Work the agreed fixes on the branches in scope, one PR at a time, upstream PRs first (a stacked base before what stacks on it):
 
 - Use `/tdd` where the fix lands at a seam that already has tests or was agreed; call the Skill tool with "tdd". A reported bug gets a test that fails before the fix.
 - Run typechecking and the affected test files as you go, and the full suite once at the end.
@@ -69,9 +79,9 @@ Work the agreed fixes on the task's branches:
 
 Never push in this step.
 
-## 5. Refresh the Validation note
+## 5. Refresh the Validation notes
 
-Call the Skill tool with "validation-note". Tell it the user already agreed to the update, and pass it the comments handled in this run: each one's link, verdict, and the commit that addressed it (or why nothing changed). They belong in *Needs a human look*. Relay what it reports: new scenarios, and existing ones to rerun as written.
+For each task whose PRs got fixes, call the Skill tool with "validation-note". Tell it the user already agreed to the update, and pass it the comments handled in this run: each one's link, verdict, and the commit that addressed it (or why nothing changed). They belong in *Needs a human look*. Relay what it reports: new scenarios, and existing ones to rerun as written.
 
 ## 6. Second stop: agree the push and the replies
 

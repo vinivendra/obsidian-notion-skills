@@ -1,6 +1,6 @@
 ---
 name: issue-vault
-description: Where Issues, Specs, Tickets, Exploration and Validation notes live, in the Obsidian vault and, once handed over, in the Notion Story and its tasks, and the rules for reading and writing them. Use whenever work touches an Issue's Spec.md, Tickets, Exploration or Validation folder, its Notion Story or tasks, when a skill needs to find the current Issue, or when the user mentions the vault, an Issue folder, or a ticket's status.
+description: Where Issues, their Hub, Specs, Tickets, Exploration and Validation notes live, in the Obsidian vault and, once handed over, in the Notion Story and its tasks, and the rules for reading and writing them. Use whenever work touches an Issue's Spec.md, Tickets, Exploration or Validation folder, its Notion Story or tasks, when a skill needs to find the current Issue, or when the user mentions the vault, an Issue folder, or a ticket's status.
 ---
 
 # Issue Vault
@@ -21,6 +21,8 @@ The vault is plain markdown on disk. Read and write it with the normal file tool
 Issues/
 └── <Issue name>/
     ├── ℹ️ <Issue name>.md      ← the user's own organising note (read-only)
+    ├── Hub.md                  ← where the Issue stands, written by /issue-flow
+    ├── Remaining work.md       ← dependency diagram of what is left, by /issue-flow
     ├── Exploration/            ← working files while the problem is explored
     │   ├── Plan.md
     │   ├── Verification.md     ← verification notes taken while exploring
@@ -32,8 +34,10 @@ Issues/
     │   ├── 01 - <Title>.md
     │   └── 02 - <Title>.md
     └── Validation/             ← one note per implemented task, by /validation-note
-        └── 01 - PROJ-123 - <Short name>.md
+        └── A - PROJ-123 - <Short name>.md
 ```
+
+Other notes linked from the Hub (`Planning.md`, `Reviews.md`, `Deploy.md` and any the Issue needs) also sit at the Issue's root.
 
 Each Issue starts as a page in the team's Notion, and the user creates its folder. Never create an Issue folder unless the user asks. Create `Exploration/`, `Spec.md`, `Tickets/` and `Validation/` lazily, when there is something to put in them.
 
@@ -41,7 +45,15 @@ Each Issue starts as a page in the team's Notion, and the user creates its folde
 
 ### The `ℹ️` note is read-only
 
-The file whose name starts with `ℹ️ ` is the user's personal organising note. Read it freely: it is the best source of context and usually holds the link to the Notion page. Never edit, move or rename it unless the user gives permission in this conversation, for that specific change.
+The file whose name starts with `ℹ️ ` is the user's personal organising note. Read it freely: it is the best source of context and usually holds the link to the Notion page. Never edit, move or rename it unless the user gives permission in this conversation, for that specific change. Progress and state go in `Hub.md`, never here.
+
+### The Hub is where the Issue stands
+
+`Hub.md` says which phase the Issue is in, what comes next, what waits on the user, the task letters and their PRs, and links every other note a later step may need. When it exists, read it first: it is the quickest way into the Issue for a fresh session. Its format and the `Remaining work.md` diagram belong to the `issue-flow` skill; other skills read them and leave writing them to `issue-flow`, except `to-notion`, which fills the Hub's task table at hand-over.
+
+### Task letters
+
+At hand-over every task gets a letter (A, B, C...) in ticket order, recorded in the Hub's task table. Refer to a task as `<letter> <task ID>` (`A PROJ-123`) and to a PR as `<letter> <repo initials> #<number>` (`A OS #18`), where the initials are the first letter of each hyphen-separated word of the repo's name. Once letters exist, never reassign one without asking the user.
 
 The note may carry sections addressed to the skills. Match headings at any level, ignoring case:
 
@@ -60,7 +72,7 @@ Before creating a file, look at what is already there. Update the existing `Plan
 
 Once a task is implemented, `Validation/` holds one note per task explaining what its branches changed and how to check it by hand. The `validation-note` skill writes and refreshes them, and owns their format.
 
-- **Name:** `NN - PROJ-XXXX - <Short name>.md`. `NN` is the ticket's number (for a task that exists only in Notion, the next free number); `PROJ-XXXX` is the task's ID in Notion; the short name is a few English words. While the task has no ID yet, use `NN - <Short name>.md`, and rename the note (fixing any wikilinks to it) once the ID exists.
+- **Name:** `<L> - PROJ-XXXX - <Short name>.md`. `<L>` is the task's letter from the Hub; `PROJ-XXXX` is the task's ID in Notion; the short name is a few English words. Before hand-over (no letter, no ID yet), use the ticket's number, `NN - <Short name>.md`, and rename the note (fixing any wikilinks to it) once the letter and ID exist. Notes named `NN - PROJ-XXXX - ...` by older Issues keep their names.
 - **Local:** like `Exploration/`, it is never copied to Notion, so it may link `Exploration/` files and local paths. Specs and Tickets must still not link to it.
 - **Never a work log:** a note describes the accumulated state of the task's branches, not one commit after another.
 

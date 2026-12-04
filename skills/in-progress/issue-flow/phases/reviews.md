@@ -1,0 +1,42 @@
+# Reviews (bot and human)
+
+Each review run is expensive, so this is where orchestration matters most: review each PR as few times as possible, and never review code that other open work can still change.
+
+Keep the detail in `Reviews.md` (create it and link it from the Hub): one section per PR, headed with its reference (`## B OS #18`), holding each round's head SHA, findings, decisions and replies. The Hub only says what waits.
+
+## Waves
+
+A **wave** is a set of PRs reviewed together. Plan waves from `Remaining work.md`:
+
+- A PR is **ready for review** when its task is validated, its own fixes are done, its body has the verify section, and every PR upstream of it (its stacked base, any PR whose contract it consumes) is already sealed or merged.
+- PRs that share a contract, or stack on each other with nothing to review in between, go in the **same wave**, so a fix in one is seen before the other is sealed.
+- A PR with no ties is a wave of its own.
+- With two PRs or fewer in the whole Issue, skip waves: one PR at a time.
+
+Record each wave in the Hub's **Decisions** when it is formed.
+
+## Bot reviews
+
+The review skill (named in the config) runs the bots over a PR and seals it with an approving comment on its head.
+
+1. **Ask first.** Name the wave's PRs and how many review runs that is. Run nothing without a yes.
+2. **Run, without the grilling.** One worker per PR, one at a time, each following the review skill up to the point where it would ask the dev about findings. It stops there and returns the findings, numbered, with its own recommendation for each.
+3. **Batch the decisions.** Send the user one message with every PR's findings grouped by PR reference, each answerable by number (accept, reject, change). Record the answers in `Reviews.md`.
+4. **Finish each run.** Resume each worker (SendMessage) with the user's answers so the review skill can seal and record the run.
+5. **Fixes.** Accepted findings become fix work: one worker per PR (`opus`, `medium`), in the wave's order, upstream first. A fix that would change a PR outside this wave, or one already sealed, is a pause-and-report.
+6. **Re-run only when needed.** A PR needs another review run only when its head changed after its seal. Ask first, as in step 1. The aim is one sealing run per PR, on its final head.
+7. **Ready.** When every PR of the wave is sealed on its current head, a mechanical worker (`sonnet`, `low`) marks them ready for review. Set their tasks' phase to `Human reviews`.
+
+## Human reviews
+
+Check for comments only when the user asks ("check reviews"). Never poll.
+
+1. **Gather and judge.** One worker (`opus`, `medium`) follows `pr-review`'s gather and judge stages over every open PR of the Issue that has new comments, and returns one verdict table per PR. It changes nothing.
+2. **Batch the decisions.** One message to the user: every PR's table, each comment answerable by number, with the drafted fix for valid ones.
+3. **Fix.** Workers follow `pr-review`'s fix stage, one PR at a time, in dependency order, each also refreshing the Validation note.
+4. **Re-review.** New code needs a new seal before it goes back to humans: plan it as a bot review of the changed PRs (asking first).
+5. **Reply.** Draft every reply and show them together. Post nothing without the user's ok; then a mechanical worker follows `pr-review`'s reply stage (push, reply, resolve bot threads only).
+
+## Done when
+
+A PR is approved by its human reviewers and merged. Its task moves to `Deploy` once all its PRs are merged.

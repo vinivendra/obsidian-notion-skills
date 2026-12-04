@@ -1,0 +1,13 @@
+# Validation
+
+The user checks by hand, from the task's Validation note, that the core of the implementation is sound. It need not be perfect or finished; it must be right in shape before reviews spend money on it.
+
+## The coordinator's part
+
+- Do not run the scenarios and do not tick anything. The checkboxes belong to the user.
+- When the user reports results, record them: problems become fix work for the task (a worker with the `implement` job, scoped to the fix, then a Validation note refresh); a pass moves the task on.
+- If the user asks for help with one scenario (setup failing, unclear output), help with that scenario only.
+
+## Done when
+
+The user says the task is validated. Set its phase to `Bot reviews`, log it, and check whether this completes a review wave (see [reviews.md](./reviews.md)).

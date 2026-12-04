@@ -29,13 +29,15 @@ Draft everything in Portuguese before writing anything.
 - **One task per ticket**, in the ticket's number order, which is already dependency order. Translate the ticket and make it self-contained: go through the Spec and pull into each task every decision, rule, constraint, payload, test approach and out-of-scope note the implementer of that task needs. A task that only makes sense next to the Spec is not done.
 - **The `Solução técnica` section**, condensed from the Spec and the tickets.
 
+- **A letter per task** (A, B, C...), in ticket order. If the Hub already has letters (some tasks were handed over earlier), continue from the last one; if a new ticket belongs between existing ones, ask the user whether to renumber or append.
+
 Keep each ticket's status: a ticket already `in-progress` or `done` is created with the matching Status option from the schema, not the default, and its ticked criteria stay ticked.
 
 ### 3. Approve
 
 Show the user, in this order:
 
-1. The task list: title, labels, status, blocked by, and for each task the context you pulled in from the Spec (one line per item), so they can see nothing was lost.
+1. The task list: letter, title, labels, status, blocked by, and for each task the context you pulled in from the Spec (one line per item), so they can see nothing was lost.
 2. The full `Solução técnica` text, or a diff against the existing section.
 
 Iterate until they approve. Offer to show any full task body before writing.
@@ -54,6 +56,10 @@ Add the banner from `NOTION.md` as the first line of the body of `Spec.md` and o
 
 Do not touch `Exploration/` or the `ℹ️` note; `Grilling.md` and the Exploration files stay valid.
 
-### 6. Report
+### 6. Fill the Hub's task table
 
-List the tasks created (title and link) and the Story link, and remind the user that future changes go through `/to-spec` or `/to-tickets`, which now write to Notion.
+Add one row per task to the task table in the Issue's `Hub.md`: letter, short name, the task's ID from Notion, and phase (`Implementation`, or the phase matching its status). Leave PRs and "Waiting on" empty. If there is no `Hub.md`, create it with just the frontmatter, the task table and a **Next** line, following the `issue-flow` skill's `HUB.md`. Change nothing else in the Hub.
+
+### 7. Report
+
+List the tasks created (letter, title and link) and the Story link, and remind the user that future changes go through `/to-spec` or `/to-tickets`, which now write to Notion.
