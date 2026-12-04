@@ -1,0 +1,85 @@
+skills/engineering/implement/SKILL.md
+  s_a12779f95b22b4::t_a8ad50ea6d7409 27
+  s_a12779f95b22b4::t_3d81b5e5f5def8 33
+  s_a12779f95b22b4::t_0d1c803bf05307 31-32
+CONTEXT.md
+  s_a12779f95b22b4::t_3d81b5e5f5def8 47
+  s_a12779f95b22b4::t_a7d6ba71644ae3 40-46,48-57,61
+skills/in-progress/issue-flow/phases/exploration.md
+  s_a12779f95b22b4::t_e41400a7371754 1-15
+skills/in-progress/issue-flow/phases/deploy.md
+  s_a12779f95b22b4::t_269609fe8b28e0 1-15
+skills/in-progress/issue-flow/phases/implementation.md
+  s_a12779f95b22b4::t_5ea0497594cfe9 1-24,29-34
+  s_a12779f95b22b4::t_a1122b3945e43f 25-28
+skills/in-progress/issue-flow/config.example.md
+  s_a12779f95b22b4::t_bbce4b5137a09a 1-29
+skills/in-progress/issue-flow/phases/reviews.md
+  s_a12779f95b22b4::t_3d81b5e5f5def8 5
+  s_a12779f95b22b4::t_ffdabe042cf49b 1-4,6-42
+skills/in-progress/issue-flow/agents/openai.yaml
+  s_a12779f95b22b4::t_8d68100ff35360 1-5
+skills/engineering/issue-vault/SKILL.md
+  s_a12779f95b22b4::t_65f62dfe226358 37,40
+  s_a12779f95b22b4::t_be012ea1a6a5ad 3
+  s_a12779f95b22b4::t_c73144316928cc 24-25
+  s_a12779f95b22b4::t_3d81b5e5f5def8 56
+  s_a12779f95b22b4::t_a879bff7064ed2 75
+  s_a12779f95b22b4::t_2665da72411dfa 48-55
+  s_a12779f95b22b4::t_f7ea916ed8398a 41
+skills/in-progress/issue-flow/phases/planning.md
+  s_a12779f95b22b4::t_185f9c91c6cce1 1-15
+skills/in-progress/planning-brief/SKILL.md
+  s_a12779f95b22b4::t_93dc31da4c37d3 1-21
+skills/in-progress/planning-brief/agents/openai.yaml
+  s_a12779f95b22b4::t_5a424183627d37 1-3
+skills/in-progress/issue-flow/SKILL.md
+  s_a12779f95b22b4::t_3d81b5e5f5def8 72
+  s_a12779f95b22b4::t_fd51d0c6cd6c25 1-71,73-81
+skills/engineering/README.md
+  s_a12779f95b22b4::t_a7d6ba71644ae3 15
+skills/in-progress/issue-flow/phases/validation.md
+  s_a12779f95b22b4::t_65161827606205 1-13
+skills/engineering/to-notion/SKILL.md
+  s_a12779f95b22b4::t_6b4071a336ec94 40
+  s_a12779f95b22b4::t_c221598459c26b 59-63,65
+  s_a12779f95b22b4::t_d1d4756fec19b4 32-33
+skills/in-progress/README.md
+  s_a12779f95b22b4::t_a7d6ba71644ae3 20-21
+skills/engineering/validation-note/SKILL.md
+  s_a12779f95b22b4::t_200b2ebc7578af 27
+  s_a12779f95b22b4::t_3d81b5e5f5def8 65
+  s_a12779f95b22b4::t_3f147a7edd895d 49,55
+skills/engineering/pr-review/SKILL.md
+  s_a12779f95b22b4::t_1e8b89c73ab7a7 3,9,13-14,16-22,25
+  s_a12779f95b22b4::t_27166f24a6ed05 73
+  s_a12779f95b22b4::t_c15b5ba744db9a 82,84
+  s_a12779f95b22b4::t_3d81b5e5f5def8 15
+README.md
+  s_a12779f95b22b4::t_a7d6ba71644ae3 163
+skills/in-progress/issue-flow/HUB.md
+  s_a12779f95b22b4::t_6a238d71f1ab7e 1-12,14-17,19-23,26-48,50-54
+  s_a12779f95b22b4::t_2079f683c5352a 24
+  s_a12779f95b22b4::t_3d81b5e5f5def8 13,18,25,49
+skills/in-progress/issue-flow/REMAINING-WORK.md
+  s_a12779f95b22b4::t_3d81b5e5f5def8 28-30
+  s_a12779f95b22b4::t_794b0b7333e902 1-27,31-61
+.gitignore
+  s_a12779f95b22b4::t_005f943a2b4cc4 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3a259591f5c14da41f8865016dc2ae88f4284d49",
+  "prompts": {},
+  "sessions": {
+    "s_a12779f95b22b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3d6dee6-a19f-4344-bed3-97ee3d83ea9f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vini Vendramini <vinivendra@me.com>"
+    }
+  }
+}
