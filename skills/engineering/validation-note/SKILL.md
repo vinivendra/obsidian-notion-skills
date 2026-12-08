@@ -95,6 +95,13 @@ Leave out the task line until the task exists in Notion; add it on the first ref
     - Expect: the first run answers `{"sent":1}`, the second `{"sent":0}`; the loan's `lastReminderAt` is today.
   ````
 
+- **Long expected results.** A one-line `Expect:` is fine when the result is short. When there are many lines of expected text, lay them out so each can be checked at a glance, choosing per scenario whichever of these reads best:
+  - A bullet list under `Expect:`, one expected result per bullet, when several separate things must hold (fields, rows, side effects).
+  - A fenced code block under `Expect:` holding the expected output, when a single command prints many lines worth comparing as a whole.
+  - A trailing `#` comment on each command in the scenario's code block, stating what that command should print or change, when every step has its own short result and keeping the result next to its command is clearest.
+
+  All three are equally valid; pick by what the scenario needs, and mix them across scenarios of the same note.
+
 - **Readable output.** Any command the user runs that prints JSON (API calls, CLI `--output json`, database queries) is piped to `jq` so it prints formatted, for example `curl -s localhost:8080/orders/42 | jq`. Where only part of the answer matters, filter to it (`| jq '.items[] | {id, status}'`) and say in the expected result what the filtered output looks like. Output in other structured formats gets the same treatment with a fitting tool (`column -t` for tables, `yq` for YAML). Payloads the command sends stay on one line when that keeps the command short, as long as what it prints is readable.
 - **Prefer manual checks to automated tests.** The user validates by hand, so a scenario should exercise the behaviour directly (call the endpoint, run the job, read the database) rather than tell the user to run a test. When an automated test covers something, turn it into a manual check whenever that is reasonable: reproduce the test's setup and steps with the commands above and state what to look for. Only when a manual version is impossible (for example, the behaviour depends on a clock, a failure that can't be forced locally, or a service unreachable from the user's machine) or would take far more setup than it is worth, make the scenario a link to the test in the code (the PR's file view or a permalink to the lines) plus a sentence or two on what the test sets up and what it asserts, so the user can judge it by reading it. Do not ask the user to run the suite; that goes under *Already run by the agent*.
 - **Already run by the agent:** a plain list (not checkboxes) of the automated checks already run, such as the test suite and typecheck, with their result and the commit they ran on.
