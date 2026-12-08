@@ -12,4 +12,4 @@ The checkboxes belong to the user, in the vault and in Notion. Never tick them.
 
 ## Done when
 
-The user says the checks are done. Delete the task's subgraph from the diagram. When every task is done and the end-to-end check passed, set the Hub's phase to `Done`.
+The user says the checks are done. Delete the task's last boxes from the diagram. When every task is done and the end-to-end check passed, set the Hub's phase to `Done`.

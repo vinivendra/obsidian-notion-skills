@@ -7,6 +7,7 @@ Create it at hand-over, when the tasks exist. Before that there is nothing to dr
 ## Template
 
 ````markdown
+
 ```mermaid
 flowchart TD
   classDef ready fill:#d8f5d0,stroke:#3a8a2e,color:#111
@@ -18,21 +19,15 @@ flowchart TD
   top ~~~ A1 & B1 & C1
   top ~~~ A1 & B1 & C1
 
-  subgraph A["A · Flags"]
-    A1["A BA #12: your manual validation"]:::ready
-    A2["A BA #12: bot review"]
-    A3["A BA #12: human review + fixes"]:::people
-    A4["A: merge, deploy, verify in prod"]:::prod
-  end
+  A1["A BA #12: your manual validation"]:::ready
+  A2["A BA #12: bot review"]
+  A3["A BA #12: human review + fixes"]:::people
+  A4["A: merge, deploy, verify in prod"]:::prod
 
-  subgraph B["B · Order errors"]
-    B1["B OS #18: decide findings 1-4"]:::ready
-    B2["B OS #18: human review + fixes"]:::people
-  end
+  B1["B OS #18: decide findings 1-4"]:::ready
+  B2["B OS #18: human review + fixes"]:::people
 
-  subgraph C["C · App screen"]
-    C1["C: implement"]:::ready
-  end
+  C1["C: implement"]:::ready
 
   A1 --> A2 --> A3 --> A4
   B1 --> B2
@@ -46,8 +41,8 @@ flowchart TD
 
 ## Rules
 
-- **The diagram is the first thing in the note.** Nothing above it, nothing below it.
-- **One subgraph per task**, titled `<Letter> · <short name>`. Work that belongs to no task (the final end-to-end check) sits outside the subgraphs.
+- **The diagram is the first thing in the note**, after one empty line (the note starts with a blank line, then the opening fence). Nothing else above it, nothing below it.
+- **No subgraphs.** They break the first-boxes-on-top rule below (Mermaid lays each one out on its own). The letter at the start of every label already groups a task's boxes.
 - **One box per real work item**: implement, validate, a review round, a decision the user owes, merge, deploy, a prod check. No boxes for tracker bookkeeping (moving a Notion status), since that follows from the PR state.
 - **Box labels** open with the letter and, when the box is about one PR, the PR reference: `A BA #12: human review + fixes`. Keep them short; break long ones with `<br/>`.
 - **Node IDs** are the letter plus a number (`A1`, `A2`); outside tasks use `Z`, `Z2`.
@@ -58,4 +53,4 @@ flowchart TD
   - No class: blocked by an arrow coming in.
 - **Arrows** mean "must finish before". Add an arrow between tasks only for a real dependency: a stacked branch, a contract one consumes, a deploy order.
 - **First boxes on top.** Mermaid pushes the first box of a short branch down towards what it feeds. The hidden `top` node pins it: list every branch's first box (a box with no arrows coming in) on the `top ~~~` line, and repeat the line once more than the most arrows leaving any of those boxes (two lines when each has one arrow out, three when one has two). Update both lines whenever a first box changes.
-- **When a box is done**, delete it and every arrow that touches it, then recolour whatever became ready. When a task's last box goes, delete its subgraph.
+- **When a box is done**, delete it and every arrow that touches it, then recolour whatever became ready.
