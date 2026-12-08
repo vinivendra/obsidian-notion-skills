@@ -1,0 +1,23 @@
+skills/in-progress/issue-flow/phases/implementation.md
+  s_a12779f95b22b4::t_bbbee9724dd28a 23
+skills/engineering/issue-vault/NOTION.md
+  s_a12779f95b22b4::t_092055e6618fc7 31
+skills/engineering/implement/SKILL.md
+  s_a12779f95b22b4::t_800333c2e234dd 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5be8b17e27538be451ca404a4f0e62b95d2e202f",
+  "prompts": {},
+  "sessions": {
+    "s_a12779f95b22b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3d6dee6-a19f-4344-bed3-97ee3d83ea9f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vini Vendramini <vinivendra@me.com>"
+    }
+  }
+}
