@@ -10,7 +10,7 @@ Call the Skill tool with "issue-vault" to find the current Issue, then read its 
 
 When there are tickets, work the frontier one ticket at a time: claim the ticket before starting, and finish it (tick its acceptance criteria, set its status) once its work is committed. Notes you take along the way go in the Issue's `Exploration/` folder, not in the ticket.
 
-If the Issue is Notion-owned (issue-vault explains how to tell), the tickets are the Story's tasks in Notion: read them and the Story's `Solução técnica` there, not the frozen local files. Claim a task by setting its `Status` to the in-progress option; when its work is committed, tick its acceptance criteria in the task page and leave later statuses (review, deploy, done) to the team's own flow. Never edit the local `Spec.md` or ticket files.
+If the Issue is Notion-owned (issue-vault explains how to tell), the tickets are the Story's tasks in Notion: read them and the Story's `Solução técnica` there, not the frozen local files. Claim a task by setting its `Status` to the in-progress option and assigning it to the user (the person property the schema names for the assignee, set to the user's own Notion account). If someone else is already assigned, stop before claiming or writing any code: tell the user who it is and wait for their go-ahead; then add the user without removing anyone; when its work is committed, tick its acceptance criteria in the task page and leave later statuses (review, deploy, done) to the team's own flow. Never edit the local `Spec.md` or ticket files.
 
 Use /tdd where possible, at pre-agreed seams.
 

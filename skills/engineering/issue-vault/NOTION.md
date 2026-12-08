@@ -28,7 +28,7 @@ One page in the Tasks data source per ticket, linked to the Story through the re
 - **Story relation:** the Story's URL.
 - **Status:** the data source's default (`To do`) on creation.
 - **Label:** the options that fit the repo (`Back-end`, `Mobile` and so on), chosen from the schema's options.
-- Leave auto-filled and team-owned properties alone: ID, dates, assignee, pull requests.
+- Leave auto-filled and team-owned properties alone: ID, dates, assignee, pull requests. (The assignee is set later, by `implement`, when the user starts the task.)
 
 **Body**
 
