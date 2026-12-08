@@ -95,7 +95,7 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 
 ## Blocked by
 
-- [[Issues/<Issue name>/Tickets/<NN> - <Title>|<NN> - <Title>]] for each blocking ticket, or "None (can start immediately)".
+- [[Issues/<N> - <Issue name>/Tickets/<NN> - <Title>|<NN> - <Title>]] for each blocking ticket, or "None (can start immediately)".
 
 </ticket-template>
 

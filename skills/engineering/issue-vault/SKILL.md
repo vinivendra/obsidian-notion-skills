@@ -1,6 +1,6 @@
 ---
 name: issue-vault
-description: Where Issues, their Hub, Specs, Tickets, Exploration and Validation notes live, in the Obsidian vault and, once handed over, in the Notion Story and its tasks, and the rules for reading and writing them. Use whenever work touches an Issue's Spec.md, Tickets, Exploration or Validation folder, its Notion Story or tasks, when a skill needs to find the current Issue, or when the user mentions the vault, an Issue folder, or a ticket's status.
+description: Where Issues, their Hub, Specs, Tickets, Exploration and Validation notes live, in the Obsidian vault and, once handed over, in the Notion Story and its tasks, and the rules for reading and writing them. Use whenever work touches an Issue's Spec.md, Tickets, Exploration or Validation folder, its Notion Story or tasks, when a skill needs to find the current Issue, or when the user mentions the vault, an Issue folder, an Issue by number ("Issue 3"), or a ticket's status.
 ---
 
 # Issue Vault
@@ -19,7 +19,7 @@ The vault is plain markdown on disk. Read and write it with the normal file tool
 
 ```
 Issues/
-└── <Issue name>/
+└── <N> - <Issue name>/         ← e.g. 3 - Payment error screen
     ├── ℹ️ <Issue name>.md      ← the user's own organising note (read-only)
     ├── Hub.md                  ← where the Issue stands, written by /issue-flow
     ├── Remaining work.md       ← dependency diagram of what is left, by /issue-flow
@@ -39,7 +39,13 @@ Issues/
 
 Other notes linked from the Hub (`Planning.md`, `Reviews.md`, `Deploy.md` and any the Issue needs) also sit at the Issue's root.
 
-Each Issue starts as a page in the team's Notion, and the user creates its folder. Never create an Issue folder unless the user asks. Create `Exploration/`, `Spec.md`, `Tickets/` and `Validation/` lazily, when there is something to put in them.
+Each Issue starts as a page in the team's Notion, and the user creates its folder. Never create an Issue folder unless the user asks.
+
+### Issues are numbered
+
+Every Issue folder's name starts with its number: `<N> - <Issue name>`, counting up from 0. The number is the Issue's short name: when the user says "Issue 3", they mean the folder in `Issues/` whose name starts with `3 - `. A new folder takes the next number after the highest one in `Issues/`; numbers are never reused or changed. The `ℹ️` note inside keeps the bare `<Issue name>`, without the number.
+
+When you mention an Issue to the user, call it `Issue <N>` and add the name the first time. Create `Exploration/`, `Spec.md`, `Tickets/` and `Validation/` lazily, when there is something to put in them.
 
 ## Rules
 
@@ -97,15 +103,15 @@ Before reading or writing a Spec or Ticket, check which phase the Issue is in. I
 Link between the Spec and its Tickets with vault-path wikilinks and an alias, because note names repeat across Issues:
 
 ```
-[[Issues/<Issue name>/Tickets/01 - <Title>|01 - <Title>]]
-[[Issues/<Issue name>/Spec|Spec]]
+[[Issues/<N> - <Issue name>/Tickets/01 - <Title>|01 - <Title>]]
+[[Issues/<N> - <Issue name>/Spec|Spec]]
 ```
 
 ## Finding the current Issue
 
 Resolve the Issue in this order, and stop at the first hit:
 
-1. The user named it, or passed a path inside its folder.
+1. The user named it, by number ("Issue 3": the folder starting with `3 - `) or by name, or passed a path inside its folder. Once found, read its `Hub.md` (or, before there is one, its `ℹ️` note) for context before acting.
 2. It was already established earlier in this conversation.
 3. A `Spec.md` whose frontmatter matches the current code repo and branch: `repos` contains the repo's folder name and `branch` contains the output of `git branch --show-current`. Search with `grep -l` over `Issues/*/Spec.md`.
 4. Otherwise list the folders in `Issues/` and ask the user which one. Do not guess from a loose name match.
