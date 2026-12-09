@@ -1,22 +1,23 @@
 ---
 name: pr-review
-description: "Work through the open review comments, from bots and humans, on the PRs of one task or a whole Issue: judge each one, fix the valid ones, refresh the Validation notes, then push and reply on GitHub once the user says ok. Runs whole, or one stage at a time under /issue-flow."
+description: "Work through the open review comments, from bots and humans, on the PRs of one task or a whole Issue: judge each one and, once the user agrees the plan, fix the valid ones, refresh the Validation notes, push, rerun the bot review only when the fixes call for it, then draft the replies and post them after the user's ok. Runs whole, or one stage at a time under /issue-flow."
 disable-model-invocation: true
 ---
 
 # PR review
 
-Answer the review comments left on a set of PRs. Every comment gets a verdict checked against the code, valid ones get a fix, and every thread gets a reply. The skill stops twice for the user: before writing any code, and before anything leaves the machine.
+Answer the review comments left on a set of PRs. Every comment gets a verdict checked against the code, valid ones get a fix, and every thread gets a reply. The skill stops twice for the user: before writing any code, and before posting any reply.
 
 Call the Skill tool with "issue-vault" for where Issues live and how to find the current one and its task.
 
 ## Scope and stages
 
 - **Scope.** By default, the PRs of the task the current branch belongs to. The user or `/issue-flow` may instead name a set of PRs, or "every open PR of the Issue" (from the Hub's task table). Each step below then runs over every PR in scope, and each stop shows all of them in one message, grouped by PR reference (`A OS #18`), with items numbered across the whole message so the user can answer in one reply.
-- **Stages.** Run whole, the skill goes from step 1 to step 8. `/issue-flow` runs it one stage at a time, in separate workers, and makes the stops itself:
+- **Review skill.** The skill that runs the review bots over a PR, named under **Review skill** in `issue-flow`'s `config.local.md` (next to its `SKILL.md`), along with what to do after it posts. Without that file, ask the user which skill it is, or fall back to `/code-review`.
+- **Stages.** Run whole, the skill goes from step 1 to step 10. `/issue-flow` runs it one stage at a time, in separate workers, and makes the stops and the bot reviews itself:
   - **Judge**: steps 1 and 2, then return the step 3 tables instead of asking. Change nothing.
-  - **Fix**: steps 4 and 5 for the fixes the user agreed to (given in the prompt). Never push.
-  - **Reply**: step 7 for the replies the user approved (given in the prompt), then step 8.
+  - **Fix**: steps 4 to 6 for the fixes the user agreed to (given in the prompt), then the step 7 decision: return whether each PR needs a new bot review (yes, no, or unsure) and why, without running it.
+  - **Reply**: step 9 for the replies the user approved (given in the prompt), then step 10.
 
   In a stage, do only that stage and report back.
 
@@ -42,7 +43,7 @@ Call the Skill tool with "issue-vault" for where Issues live and how to find the
   }'
   ```
 
-  An author is a bot when `__typename` is `Bot` or the login ends in `[bot]`. Skip resolved threads, threads whose last comment is the user's own (`gh api user --jq .login`), empty review summaries, and general comments that are only status noise (CI reports, deploy previews, coverage bots) unless they ask for something.
+  An author is a bot when `__typename` is `Bot` or the login ends in `[bot]`. Skip resolved threads, threads whose last comment is the user's own (`gh api user --jq .login`) or starts with `[claude]`, empty review summaries, and general comments that are only status noise (CI reports, deploy previews, coverage bots) unless they ask for something.
 
 ## 2. Judge
 
@@ -66,7 +67,7 @@ Show the user one table per PR, then stop and wait:
 | --- | --- | --- | --- | --- | --- |
 | 1 | `src/orders.ts:42` | reviewer-bot | Valid | ... | ... |
 
-Ask one question: go ahead with these fixes and refresh the Validation note? The user may change verdicts, drop fixes or ask for different ones. Write no code until they agree, and then only what they agreed to. Their yes also covers the Validation note refresh.
+Ask one question: go ahead with these fixes? The user may change verdicts, drop fixes or ask for different ones. Write no code until they agree, and then only what they agreed to. Their yes covers everything up to the second stop: the fixes, the commits, the Validation note refresh, the push and, when step 7 clearly calls for it, the bot review.
 
 ## 4. Fix
 
@@ -75,15 +76,30 @@ Work the agreed fixes on the branches in scope, one PR at a time, upstream PRs f
 - Use `/tdd` where the fix lands at a seam that already has tests or was agreed; call the Skill tool with "tdd". A reported bug gets a test that fails before the fix.
 - Run typechecking and the affected test files as you go, and the full suite once at the end.
 - One commit per comment, or per group of comments that are the same change. The commit message names what was fixed, not the reviewer.
-- When all fixes are in, call the Skill tool with "code-review", with the commit before the first fix as the fixed point, so only the new commits are reviewed. Fix what it finds that is in scope.
-
-Never push in this step.
 
 ## 5. Refresh the Validation notes
 
 For each task whose PRs got fixes, call the Skill tool with "validation-note". Tell it the user already agreed to the update, and pass it the comments handled in this run: each one's link, verdict, and the commit that addressed it (or why nothing changed). They belong in *Needs a human look*. Relay what it reports: new scenarios, and existing ones to rerun as written.
 
-## 6. Second stop: agree the push and the replies
+## 6. Push
+
+Push each branch that got commits, upstream first. If the push is rejected because the remote moved, stop and tell the user; never force-push.
+
+## 7. Rerun the bot review only when needed
+
+Decide, per PR, whether the fixes change enough to need the bots to look again. Rerun the review skill when a fix:
+
+- changes behaviour: logic, control flow, error handling, data written or returned, a contract another PR or service consumes;
+- adds code the bots have not seen in a meaningful way (a new function, branch, query or dependency);
+- touches anything security-sensitive (auth, permissions, input validation, secrets).
+
+Skip it when every fix is a rename, a comment or doc change, a log message, formatting, a test-only change, or a small change that applies the reviewer's own suggestion as written. When you are unsure whether a PR needs a rerun, do not decide alone: ask the user, naming the fixes in doubt and why, and run it only on a yes.
+
+When a rerun is needed, run the review skill on the pushed head and follow what the config says to do after it posts. Its findings go through the same judgement as step 2; fix the ones the user accepts during the run as in steps 4 to 6, which pushes again. Do not rerun it on those follow-up fixes unless they match the list above.
+
+Either way, say in the report which PRs were rerun and why, and which were not and why.
+
+## 8. Second stop: agree the replies
 
 Draft a reply for every comment from step 1, in the language the comment was written in:
 
@@ -93,14 +109,15 @@ Draft a reply for every comment from step 1, in the language the comment was wri
 - **Question**: the answer.
 - **Out of scope**: where it will be handled.
 
-Show the user, per PR, the new commits and each comment with its drafted reply. Ask one question: push and post these replies? They may edit any reply. Push and post nothing without a yes.
+Every reply starts with `[claude]`, so the user's own comments and Claude's are easy to tell apart. A reply that only makes a minor, non-blocking point (a nitpick the reviewer can take or leave) starts with `[claude] Nit:` instead.
 
-## 7. Push and reply
+Show the user, per PR, the commits pushed, the bot review decision, and each comment with its drafted reply. Ask one question: post these replies? They may edit any reply. Post nothing without a yes.
+
+## 9. Reply
 
 On a yes:
 
-1. Push each branch. If the push is rejected because the remote moved, stop and tell the user; never force-push.
-2. Reply in each review thread:
+1. Reply in each review thread:
 
    ```shell
    gh api graphql -f query='mutation($id: ID!, $body: String!) {
@@ -109,8 +126,8 @@ On a yes:
    ```
 
    A review summary or a general comment gets a general PR comment that quotes the line it answers: `gh pr comment <pr> --body <reply>`.
-3. Resolve the threads opened by a bot after replying (`resolveReviewThread(input: { threadId: $id })`). Leave threads opened by a human open, for the reviewer to resolve.
+2. Resolve the threads opened by a bot after replying (`resolveReviewThread(input: { threadId: $id })`). Leave threads opened by a human open, for the reviewer to resolve.
 
-## 8. Report
+## 10. Report
 
-Per PR: the commits pushed, each comment with its verdict and the link to the reply, the threads resolved, and what the Validation note refresh reported (new scenarios, and existing scenarios to rerun as written).
+Per PR: the commits pushed, whether the bot review was rerun and why, each comment with its verdict and the link to the reply, the threads resolved, and what the Validation note refresh reported (new scenarios, and existing scenarios to rerun as written).
