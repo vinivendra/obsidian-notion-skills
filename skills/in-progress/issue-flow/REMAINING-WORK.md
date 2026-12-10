@@ -22,7 +22,7 @@ flowchart TD
   A1["A BA #12: your manual validation"]:::ready
   A2["A BA #12: bot review"]
   A3["A BA #12: human review + fixes"]:::people
-  A4["A: merge, deploy, verify in prod"]:::prod
+  A4["A: merge, verify in prod"]:::prod
 
   B1["B OS #18: decide findings 1-4"]:::ready
   B2["B OS #18: human review + fixes"]:::people
@@ -43,7 +43,7 @@ flowchart TD
 
 - **The diagram is the first thing in the note**, after one empty line (the note starts with a blank line, then the opening fence). Nothing else above it, nothing below it.
 - **No subgraphs.** They break the first-boxes-on-top rule below (Mermaid lays each one out on its own). The letter at the start of every label already groups a task's boxes.
-- **One box per real work item**: implement, validate, a review round, a decision the user owes, merge, deploy, a prod check. No boxes for tracker bookkeeping (moving a Notion status), since that follows from the PR state.
+- **One box per real work item**: implement, validate, a review round, a decision the user owes, merge, a prod check. No boxes for tracker bookkeeping (moving a Notion status), since that follows from the PR state, and no deploy box, since merging deploys; the one exception is a repo the config lists as released separately, whose release gets its own box before its prod check.
 - **Box labels** open with the letter and, when the box is about one PR, the PR reference: `A BA #12: human review + fixes`. Keep them short; break long ones with `<br/>`.
 - **Node IDs** are the letter plus a number (`A1`, `A2`); outside tasks use `Z`, `Z2`.
 - **Colours** (and nothing else):
@@ -51,6 +51,6 @@ flowchart TD
   - `people`: waits on other people (reviewers, another team, a release train).
   - `prod`: happens in production.
   - No class: blocked by an arrow coming in.
-- **Arrows** mean "must finish before". Add an arrow between tasks only for a real dependency: a stacked branch, a contract one consumes, a deploy order.
+- **Arrows** mean "must finish before". Add an arrow between tasks only for a real dependency: a stacked branch, a contract one consumes, a merge order (merging deploys, so merge order is deploy order).
 - **First boxes on top.** Mermaid pushes the first box of a short branch down towards what it feeds. The hidden `top` node pins it: list every branch's first box (a box with no arrows coming in) on the `top ~~~` line, and repeat the line once more than the most arrows leaving any of those boxes (two lines when each has one arrow out, three when one has two). Update both lines whenever a first box changes.
 - **When a box is done**, delete it and every arrow that touches it, then recolour whatever became ready.
