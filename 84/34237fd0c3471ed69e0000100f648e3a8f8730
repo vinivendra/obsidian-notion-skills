@@ -1,0 +1,23 @@
+skills/in-progress/issue-flow/DIAGRAM.md
+  s_e87cfaf576248b::t_fc611cadb966af 23-24,26-27,37,53-56,59
+skills/in-progress/issue-flow/phases/deploy.md
+  s_e87cfaf576248b::t_fc611cadb966af 9
+skills/engineering/issue-vault/SKILL.md
+  s_e87cfaf576248b::t_b7c2d143b04ba2 109-119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8434237fd0c3471ed69e0000100f648e3a8f8730",
+  "prompts": {},
+  "sessions": {
+    "s_e87cfaf576248b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d446a58-d535-4221-8ea3-92cc899ec57e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Vini Vendramini <vinivendra@me.com>"
+    }
+  }
+}
