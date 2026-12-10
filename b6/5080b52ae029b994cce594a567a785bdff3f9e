@@ -1,0 +1,23 @@
+skills/in-progress/issue-flow/config.example.md
+  s_cd28dbc39d4406::t_616923918d4901 29-30
+skills/in-progress/issue-flow/phases/deploy.md
+  s_cd28dbc39d4406::t_616923918d4901 3,9
+skills/in-progress/issue-flow/REMAINING-WORK.md
+  s_cd28dbc39d4406::t_616923918d4901 25,46,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b65080b52ae029b994cce594a567a785bdff3f9e",
+  "prompts": {},
+  "sessions": {
+    "s_cd28dbc39d4406": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f93bf27-6f9d-4cdd-ba37-da41106b69c9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vini Vendramini <vinivendra@me.com>"
+    }
+  }
+}
