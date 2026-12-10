@@ -14,7 +14,7 @@ Call the Skill tool with "issue-vault" for where Issues live and how to find the
 
 1. **Local config.** Read [config.local.md](./config.local.md) if it exists. It names the user's own tools (the PR skill, the review skill, the Notion write tool, the PR verify-section heading and similar) and overrides the generic roles named below. Without it, use [config.example.md](./config.example.md) as the list of roles and ask the user for any that a step needs.
 2. **Hub.** Read the Issue's `Hub.md` ([format](./HUB.md)). If there is none, create it now (the Issue is in Exploration) and tell the user.
-3. **Diagram.** Read `Remaining work.md` ([format](./REMAINING-WORK.md)) when the Issue has tasks. It is the dependency graph between work items, not only a picture.
+3. **Diagram.** The Hub opens with the diagram of the work left ([format](./DIAGRAM.md)) once the Issue has tasks. It is the dependency graph between work items, not only a picture.
 4. **Phase file.** Read only the file for the phase the next step belongs to:
    [Exploration](./phases/exploration.md) · [Planning](./phases/planning.md) · [Implementation](./phases/implementation.md) · [Validation](./phases/validation.md) · [Reviews](./phases/reviews.md) (bot and human) · [Deploy](./phases/deploy.md)
 5. **Say where things stand** in three lines or fewer: the phase, the Hub's **Next**, and what is waiting on the user. Then propose the next step.
@@ -40,7 +40,7 @@ The coordinator runs at high effort and keeps its context small. Practical work 
 
 Rules for every worker:
 
-- **One job each.** A worker does exactly the task in its prompt and reports back. It does not start the next step, does not edit `Hub.md` or `Remaining work.md`, and does not message anyone outside this machine unless that is its task and the user already agreed.
+- **One job each.** A worker does exactly the task in its prompt and reports back. It does not start the next step, does not edit `Hub.md`, and does not message anyone outside this machine unless that is its task and the user already agreed.
 - **Self-contained prompt.** The worker knows only its prompt. Give it the Issue folder, the task letter and code, the repos and branches, the exact job, what done looks like, and what to return (short: results, links, commit SHAs, anything that needs a decision).
 - **User-invoked skills.** Workflow skills such as `implement`, `pr-review` and `validation-note` may be user-invoked only. A worker runs one by reading its `SKILL.md` (under `~/.claude/skills/<name>/`) and following it, with the stages and approvals stated in its prompt.
 - **Interactive steps stay here.** Steps that are a conversation with the user (grilling, `to-spec`, `to-tickets`, `to-notion`, the decision messages) run in this thread.
@@ -73,9 +73,9 @@ Each task gets a letter (A, B, C...) at hand-over, in ticket order. Use letters 
 
 ## End of every step
 
-Before ending the session, or after any step that changed the state, update the Hub and the diagram yourself, in one edit each (it is cheaper than a subagent):
+Before ending the session, or after any step that changed the state, update the Hub yourself, in one edit (it is cheaper than a subagent):
 
-- `Hub.md`: phases in the task table, **Next**, **Waiting on you**, a dated line in the log, new decisions, new files in **Files**.
-- `Remaining work.md`: delete finished boxes and their arrows, add new ones, recolour what became ready.
+- The diagram at its top: delete finished boxes and their arrows, add new ones, recolour what became ready.
+- The rest: **Phase** and **Updated**, phases in the task table, **Next**, **Waiting on you**, a dated line in the log, new decisions, new files in **Files**.
 
 Then end with a short summary for the user: what moved, what is next, and what waits on them.

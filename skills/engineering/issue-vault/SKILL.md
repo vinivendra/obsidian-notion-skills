@@ -21,8 +21,7 @@ The vault is plain markdown on disk. Read and write it with the normal file tool
 Issues/
 └── <N> - <Issue name>/         ← e.g. 3 - Payment error screen
     ├── ℹ️ <Issue name>.md      ← the user's own organising note (read-only)
-    ├── Hub.md                  ← where the Issue stands, written by /issue-flow
-    ├── Remaining work.md       ← dependency diagram of what is left, by /issue-flow
+    ├── Hub.md                  ← where the Issue stands, opening with the diagram of what is left, by /issue-flow
     ├── Exploration/            ← working files while the problem is explored
     │   ├── Plan.md
     │   ├── Verification.md     ← verification notes taken while exploring
@@ -55,7 +54,7 @@ The file whose name starts with `ℹ️ ` is the user's personal organising note
 
 ### The Hub is where the Issue stands
 
-`Hub.md` says which phase the Issue is in, what comes next, what waits on the user, the task letters and their PRs, and links every other note a later step may need. When it exists, read it first: it is the quickest way into the Issue for a fresh session. Its format and the `Remaining work.md` diagram belong to the `issue-flow` skill; other skills read them and leave writing them to `issue-flow`, except `to-notion`, which fills the Hub's task table at hand-over.
+`Hub.md` says which phase the Issue is in, what comes next, what waits on the user, the task letters and their PRs, and links every other note a later step may need. When it exists, read it first: it is the quickest way into the Issue for a fresh session. It opens with a diagram of the work left. Its format belongs to the `issue-flow` skill; other skills read them and leave writing them to `issue-flow`, except `to-notion`, which fills the Hub's task table at hand-over.
 
 ### Task letters
 

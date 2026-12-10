@@ -38,10 +38,7 @@ The `to-notion` step that copies the **Tickets** into **Tasks**, writes the **So
 The property of a **Spec** or **Ticket** that its body makes sense without any local-only file, because it will be copied to Notion.
 
 **Hub**:
-The `Hub.md` note at the root of an **Issue**: its phase, the next step, what waits on the user, the **Letters** and their PRs, and links to every other note. Written by `issue-flow`; read first by any fresh session.
-
-**Remaining work**:
-The `Remaining work.md` note of an **Issue**: one Mermaid diagram of the work left and what blocks what. Written by `issue-flow`.
+The `Hub.md` note at the root of an **Issue**: a Mermaid diagram of the work left and what blocks what (always first in the note), its phase, the next step, what waits on the user, the **Letters** and their PRs, and links to every other note. Written by `issue-flow`; read first by any fresh session.
 
 **Letter**:
 The A, B, C... label a **Task** gets at **hand-over**, in **Ticket** order. Tasks are referred to as `A PROJ-123` and their PRs as `A OS #18` (letter, repo initials, number).
@@ -58,7 +55,7 @@ The approving comment the review skill leaves on a PR's current head. A PR goes 
 ## Relationships
 
 - The **Vault** holds many **Issues**
-- An **Issue** has at most one **Hub** and one **Remaining work** note
+- An **Issue** has at most one **Hub**
 - An **Issue** has one **Exploration** folder, at most one **Spec**, and many **Tickets**
 - A **Ticket** may be blocked by other **Tickets** of the same **Issue**
 - A **Spec** and its **Tickets** are **Portable**; **Exploration** is not

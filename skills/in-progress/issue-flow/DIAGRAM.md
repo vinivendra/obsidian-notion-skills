@@ -1,8 +1,8 @@
-# Remaining work.md format
+# Hub diagram format
 
-`Remaining work.md` sits at the root of the Issue folder, next to `Hub.md`. It holds one Mermaid diagram and nothing else: the user reads it at a glance, and the coordinator reads it as the dependency graph between work items (what blocks what, which PRs share a review wave). Only the coordinator edits it.
+The Hub opens with one Mermaid diagram of the work left: the user reads it at a glance, and the coordinator reads it as the dependency graph between work items (what blocks what, which PRs share a review wave). Only the coordinator edits it.
 
-Create it at hand-over, when the tasks exist. Before that there is nothing to draw.
+Add it at hand-over, when the tasks exist. Before that there is nothing to draw.
 
 ## Template
 
@@ -37,11 +37,15 @@ flowchart TD
   C1 --> Z
   Z["Issue: end-to-end check in prod"]:::prod
 ```
+
+# Hub
+
+(the rest of the Hub, per HUB.md)
 ````
 
 ## Rules
 
-- **The diagram is the first thing in the note**, after one empty line (the note starts with a blank line, then the opening fence). Nothing else above it, nothing below it.
+- **The diagram is the first thing in `Hub.md`**, after one empty line: the note starts with a blank line, then the opening fence. Nothing goes above it, so the Hub has no frontmatter. The rest of the Hub follows the closing fence, per [HUB.md](./HUB.md).
 - **No subgraphs.** They break the first-boxes-on-top rule below (Mermaid lays each one out on its own). The letter at the start of every label already groups a task's boxes.
 - **One box per real work item**: implement, validate, a review round, a decision the user owes, merge, a prod check. No boxes for tracker bookkeeping (moving a Notion status), since that follows from the PR state, and no deploy box, since merging deploys; the one exception is a repo the config lists as released separately, whose release gets its own box before its prod check.
 - **Box labels** open with the letter and, when the box is about one PR, the PR reference: `A BA #12: human review + fixes`. Keep them short; break long ones with `<br/>`.

@@ -4,7 +4,7 @@ Goal: understand the problem fully (code, logs, data, the people involved) and a
 
 ## Steps
 
-1. **Create the Hub** if it does not exist, with `phase: Exploration`, a **Next** line, and **Files** pointing at `Exploration/`.
+1. **Create the Hub** if it does not exist, with **Phase** `Exploration`, a **Next** line, and **Files** pointing at `Exploration/`.
 2. **Frame the questions.** From the `ℹ️` note and the Notion Story, list what is unknown. Show the list to the user and agree which ones to chase first.
 3. **Chase them with workers.** One subagent per independent question (`opus`, `medium`; ask first, per the cost gate). Each writes its findings to a file in `Exploration/` and returns a five-line summary with the file's name. Questions that depend on another's answer wait for it.
 4. **Grill.** When the facts are in, settle the design with the user in this thread (call the Skill tool with "grilling"). Decisions go to `Exploration/Grilling.md`.

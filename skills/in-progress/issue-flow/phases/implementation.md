@@ -12,7 +12,7 @@ These are conversations with the user, so they run here, one after the other:
 
 Each of these is user-invoked: read its `SKILL.md` and follow it here.
 
-Then create `Remaining work.md` from the tickets' blocking edges, per [REMAINING-WORK.md](../REMAINING-WORK.md).
+Then add the diagram to the top of the Hub from the tickets' blocking edges, per [DIAGRAM.md](../DIAGRAM.md).
 
 ## 2. Code (workers)
 

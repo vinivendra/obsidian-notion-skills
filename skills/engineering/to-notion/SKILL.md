@@ -58,7 +58,7 @@ Do not touch `Exploration/` or the `ℹ️` note; `Grilling.md` and the Explorat
 
 ### 6. Fill the Hub's task table
 
-Add one row per task to the task table in the Issue's `Hub.md`: letter, short name, the task's ID from Notion, and phase (`Implementation`, or the phase matching its status). Leave PRs and "Waiting on" empty. If there is no `Hub.md`, create it with just the frontmatter, the task table and a **Next** line, following the `issue-flow` skill's `HUB.md`. Change nothing else in the Hub.
+Add one row per task to the task table in the Issue's `Hub.md`: letter, short name, the task's ID from Notion, and phase (`Implementation`, or the phase matching its status). Leave PRs and "Waiting on" empty. If there is no `Hub.md`, create it with just the **Phase** and **Updated** line, the task table and a **Next** line, following the `issue-flow` skill's `HUB.md`. Change nothing else in the Hub.
 
 ### 7. Report
 

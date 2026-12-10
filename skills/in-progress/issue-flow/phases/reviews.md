@@ -6,7 +6,7 @@ Keep the detail in `Reviews.md` (create it and link it from the Hub): one sectio
 
 ## Waves
 
-A **wave** is a set of PRs reviewed together. Plan waves from `Remaining work.md`:
+A **wave** is a set of PRs reviewed together. Plan waves from the Hub's diagram:
 
 - A PR is **ready for review** when its task is validated, its own fixes are done, its body has the verify section, and every PR upstream of it (its stacked base, any PR whose contract it consumes) is already sealed or merged.
 - PRs that share a contract, or stack on each other with nothing to review in between, go in the **same wave**, so a fix in one is seen before the other is sealed.
