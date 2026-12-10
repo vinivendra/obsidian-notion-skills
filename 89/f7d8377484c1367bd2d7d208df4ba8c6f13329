@@ -1,0 +1,31 @@
+skills/engineering/implement/SKILL.md
+  s_e87cfaf576248b::t_aa73850f367d55 27,29
+skills/in-progress/issue-flow/phases/implementation.md
+  s_e87cfaf576248b::t_15f41be9bb2ce1 25,28
+skills/in-progress/issue-flow/phases/reviews.md
+  s_e87cfaf576248b::t_15f41be9bb2ce1 26,36
+skills/engineering/pr-review/SKILL.md
+  s_e87cfaf576248b::t_aa73850f367d55 84-86,137
+skills/engineering/issue-vault/SKILL.md
+  s_e87cfaf576248b::t_aa73850f367d55 83
+skills/in-progress/issue-flow/phases/deploy.md
+  s_e87cfaf576248b::t_15f41be9bb2ce1 7
+skills/engineering/validation-note/SKILL.md
+  s_e87cfaf576248b::t_aa73850f367d55 49-52,67,70-71,137-144,147-149,153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "89f7d8377484c1367bd2d7d208df4ba8c6f13329",
+  "prompts": {},
+  "sessions": {
+    "s_e87cfaf576248b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d446a58-d535-4221-8ea3-92cc899ec57e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Vini Vendramini <vinivendra@me.com>"
+    }
+  }
+}
