@@ -12,7 +12,6 @@ Add it at hand-over, when the tasks exist. Before that there is nothing to draw.
 flowchart TD
   classDef ready fill:#d8f5d0,stroke:#3a8a2e,color:#111
   classDef people fill:#fff1c2,stroke:#b38600,color:#111
-  classDef prod fill:#dde8ff,stroke:#3557b7,color:#111
   classDef anchor display:none
 
   top[ ]:::anchor
@@ -21,11 +20,11 @@ flowchart TD
 
   A1["A BA #12: your manual validation"]:::ready
   A2["A BA #12: bot review"]
-  A3["A BA #12: human review + fixes"]:::people
-  A4["A: merge, verify in prod"]:::prod
+  A3["A BA #12: human review + fixes"]
+  A4["A: merge, verify in prod"]
 
-  B1["B OS #18: decide findings 1-4"]:::ready
-  B2["B OS #18: human review + fixes"]:::people
+  B1["B OS #18: human review + fixes"]:::people
+  B2["B OS #18: merge"]
 
   C1["C: implement"]:::ready
 
@@ -35,7 +34,7 @@ flowchart TD
   B2 --> Z
   A4 --> Z
   C1 --> Z
-  Z["Issue: end-to-end check in prod"]:::prod
+  Z["Issue: end-to-end check in prod"]
 ```
 
 # Hub
@@ -51,10 +50,10 @@ flowchart TD
 - **Box labels** open with the letter and, when the box is about one PR, the PR reference: `A BA #12: human review + fixes`. Keep them short; break long ones with `<br/>`.
 - **Node IDs** are the letter plus a number (`A1`, `A2`); outside tasks use `Z`, `Z2`.
 - **Colours** (and nothing else):
-  - `ready`: can start now, whoever does it, the user included.
-  - `people`: waits on other people (reviewers, another team, a release train).
-  - `prod`: happens in production.
-  - No class: blocked by an arrow coming in.
+  - Only first boxes (no arrow coming in) get a colour. Every other box has no class: it is blocked by an arrow coming in.
+  - `ready` (green): the user can act on it now. It is never blocked.
+  - `people` (yellow): blocked by something that is not in the diagram, such as another person's review, another team or a release train.
+  - No blue: a box that happens in production gets no colour of its own.
 - **Arrows** mean "must finish before". Add an arrow between tasks only for a real dependency: a stacked branch, a contract one consumes, a merge order (merging deploys, so merge order is deploy order).
 - **First boxes on top.** Mermaid pushes the first box of a short branch down towards what it feeds. The hidden `top` node pins it: list every branch's first box (a box with no arrows coming in) on the `top ~~~` line, and repeat the line once more than the most arrows leaving any of those boxes (two lines when each has one arrow out, three when one has two). Update both lines whenever a first box changes.
-- **When a box is done**, delete it and every arrow that touches it, then recolour whatever became ready.
+- **When a box is done**, delete it and every arrow that touches it, then recolour whichever box became a first box: `ready` if the user can act on it now, `people` if it waits on something outside the diagram.
