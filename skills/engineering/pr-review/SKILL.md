@@ -79,7 +79,9 @@ Work the agreed fixes on the branches in scope, one PR at a time, upstream PRs f
 
 ## 5. Refresh the Validation notes
 
-For each task whose PRs got fixes, call the Skill tool with "validation-note". Tell it the user already agreed to the update, and pass it the comments handled in this run: each one's link, verdict, and the commit that addressed it (or why nothing changed). They belong in *Needs a human look*. Relay what it reports: new scenarios, and existing ones to rerun as written.
+Refresh a task's Validation note only when its fixes add behaviour or change existing behaviour significantly. Minor fixes (small corrections, renames, refactors, wording, logging, docs or comments) leave the note as it is; say so in the report, with the reason.
+
+For each task that qualifies, call the Skill tool with "validation-note". Tell it the user already agreed to the update, and pass it the comments handled in this run: each one's link, verdict, and the commit that addressed it (or why nothing changed). They belong in *Needs a human look*. Tell it which fixes changed behaviour, so it adds scenarios for those only. Relay what it reports: new scenarios, and existing ones to rerun as written.
 
 ## 6. Push
 
@@ -130,4 +132,4 @@ On a yes:
 
 ## 10. Report
 
-Per PR: the commits pushed, whether the bot review was rerun and why, each comment with its verdict and the link to the reply, the threads resolved, and what the Validation note refresh reported (new scenarios, and existing scenarios to rerun as written).
+Per PR: the commits pushed, whether the bot review was rerun and why, each comment with its verdict and the link to the reply, the threads resolved, and what the Validation note refresh reported (new scenarios, and existing scenarios to rerun as written), or that the note was left as it is because the fixes were minor.

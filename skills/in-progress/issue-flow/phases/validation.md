@@ -5,7 +5,7 @@ The user checks by hand, from the task's Validation note, that the core of the i
 ## The coordinator's part
 
 - Do not run the scenarios and do not tick anything. The checkboxes belong to the user.
-- When the user reports results, record them: problems become fix work for the task (a worker with the `implement` job, scoped to the fix, then a Validation note refresh); a pass moves the task on.
+- When the user reports results, record them: problems become fix work for the task (a worker with the `implement` job, scoped to the fix, then a Validation note refresh if the fix changes behaviour significantly); a pass moves the task on.
 - If the user asks for help with one scenario (setup failing, unclear output), help with that scenario only.
 
 ## Done when

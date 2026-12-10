@@ -33,7 +33,7 @@ Check for comments only when the user asks ("check reviews"). Never poll.
 
 1. **Gather and judge.** One worker (`opus`, `medium`) follows `pr-review`'s gather and judge stages over every open PR of the Issue that has new comments, and returns one verdict table per PR. It changes nothing.
 2. **Batch the decisions.** One message to the user: every PR's table, each comment answerable by number, with the drafted fix for valid ones.
-3. **Fix.** Workers follow `pr-review`'s fix stage, one PR at a time, in dependency order: fix, refresh the Validation note, push, and say whether the fixes need a new bot review and why.
+3. **Fix.** Workers follow `pr-review`'s fix stage, one PR at a time, in dependency order: fix, refresh the Validation note only if the fixes add or significantly change behaviour, push, and say whether the fixes need a new bot review and why.
 4. **Re-review only when needed.** Plan a bot review, as in *Bot reviews* above (asking first), only for the PRs whose worker said the fixes need one; for a PR the worker was unsure about, give the user its reasons and let them decide. The others go back to humans without a new run.
 5. **Reply.** Draft every reply, each starting with `[claude]` (`[claude] Nit:` for a minor, non-blocking point), and show them together. Post nothing without the user's ok; then a mechanical worker follows `pr-review`'s reply stage (reply, resolve bot threads only).
 

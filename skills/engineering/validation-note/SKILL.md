@@ -79,6 +79,14 @@ Leave out the task line until the task exists in Notion; add it on the first ref
 
 **5. How to validate.** Built from the task's acceptance criteria and `Exploration/Verification.md`.
 
+Every scenario is something the user actively does to check the task's behaviour: run a command, call an endpoint, use the app, read what the system wrote. Nothing else gets a scenario:
+
+- Nothing passive or already checked by a machine: CI being green, PR checks passing, the suite or the linter passing, a deploy succeeding. Those go under *Already run by the agent*, or nowhere.
+- Nothing about documentation, code comments, READMEs or changelogs. Changes to them are covered in *File by file* and, if they deserve a close read, in *Needs a human look*.
+- No "read the code" or "review the diff" scenarios; that is what *Needs a human look* is for.
+
+A task that changes no behaviour (only docs, comments, or a refactor the user can't observe) may have no scenarios at all; then say so in one line under the heading instead.
+
 - **Setup:** the exact commands to bring up what the scenarios need (database, docker, local services, env vars, test data), in order. One fenced code block per terminal, holding every command that terminal runs, with short `#` comments where useful; never split one terminal's setup across several blocks. Say above each block what the terminal is for and whether it stays running.
 - **Scenarios:** one checkbox per scenario, each with what to run or do, the exact parameters, and the expected result of every step. Put the commands in a fenced code block, one command per line with a blank line between steps, and a short trailing `#` comment where a step's purpose is not obvious. Keep inline code for names and values in the prose (files, fields, expected output), not for commands to run.
 
@@ -106,19 +114,23 @@ Leave out the task line until the task exists in Notion; add it on the first ref
 - **Prefer manual checks to automated tests.** The user validates by hand, so a scenario should exercise the behaviour directly (call the endpoint, run the job, read the database) rather than tell the user to run a test. When an automated test covers something, turn it into a manual check whenever that is reasonable: reproduce the test's setup and steps with the commands above and state what to look for. Only when a manual version is impossible (for example, the behaviour depends on a clock, a failure that can't be forced locally, or a service unreachable from the user's machine) or would take far more setup than it is worth, make the scenario a link to the test in the code (the PR's file view or a permalink to the lines) plus a sentence or two on what the test sets up and what it asserts, so the user can judge it by reading it. Do not ask the user to run the suite; that goes under *Already run by the agent*.
 - **Already run by the agent:** a plain list (not checkboxes) of the automated checks already run, such as the test suite and typecheck, with their result and the commit they ran on.
 
-The checkboxes belong to the user. They mark them with several characters (`[ ]`, `[x]`, `[-]`, `[/]` and others), each with its own meaning to them. Never write, change or remove any of them. On a refresh, existing scenarios stay exactly as they are, text and checkbox alike:
+The checkboxes belong to the user. They mark them with several characters (`[ ]`, `[x]`, `[-]`, `[/]` and others), each with its own meaning to them. Never tick, untick or remove a scenario. A scenario marked `[x]` is done and never changes, text or checkbox. On a refresh, decide for each existing scenario:
 
-- A scenario that should be rerun exactly as written (its code changed but the steps and expectations did not): leave it untouched and tell the user in the chat which ones to rerun and why.
-- A scenario whose steps or expectations change, even slightly: leave the old one untouched and add a new scenario with the next free number, unchecked (`[ ]`), marked *(new in `<sha>`)*.
-- A scenario that no longer applies: leave it untouched and say so in the chat.
-- New behaviour gets new scenarios, numbered after the last existing one.
+- **Still valid as written** (its code changed but the steps and expectations did not): leave it untouched and tell the user in the chat which ones to rerun and why.
+- **Still valid, but its steps or expectations need to change** (slightly different results, commands adjusted to a new syntax, a renamed parameter): if it is not `[x]`, edit its text in place, keep its number and its checkbox character as they are, and mark it *(updated in `<sha>`)*. If it is `[x]`, leave it untouched and add the updated version as a new scenario with the next free number, unchecked (`[ ]`), marked *(new in `<sha>`)*.
+- **No longer applies** (the behaviour it checks is gone or replaced): if it is not `[x]` (nor already `[-]`), cancel it by changing that one checkbox character to `-`, so it reads `[-]`, and change nothing else. If it is `[x]`, leave it untouched and tell the user in the chat that it was completed but no longer holds.
+
+Then, for what the new commits add:
+
+- New behaviour, or existing behaviour that changed significantly, gets new scenarios, numbered after the last existing one.
+- A minor change (a small fix, a rename, a refactor, error-message wording, logging, docs or comments) gets no new scenario; at most it updates existing ones, as above.
 
 **6. Not in this task.** What the task explicitly leaves to other tasks, when that would otherwise surprise a reviewer.
 
 ### Refreshing
 
-Rewrite the note from the current accumulated diff; do not append a section for the new commits. The exception is the scenarios in *How to validate*: existing ones are never edited, only added to, as above. Keep any other text the user added by hand unless it is now wrong (then ask). Update `reflects` last.
+Rewrite the note from the current accumulated diff; do not append a section for the new commits. The exception is the scenarios in *How to validate*: existing ones are kept, updated or cancelled only as described above, never rewritten from scratch. Keep any other text the user added by hand unless it is now wrong (then ask). Update `reflects` last.
 
 ## 3. Report
 
-Say where the note is, whether it is new or refreshed, which new scenarios were added, which existing scenarios should be rerun as written (and why), and which no longer apply.
+Say where the note is, whether it is new or refreshed, which new scenarios were added, which existing scenarios should be rerun as written (and why), which were updated in place, which were cancelled with `[-]`, and which no longer apply or needed changes but were already `[x]`.
