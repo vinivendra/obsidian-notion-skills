@@ -22,10 +22,10 @@ For each task, one worker (`opus`, `medium`; `sonnet`, `medium` for a mechanical
 
 - Follow `implement`'s `SKILL.md` for this one task, on its branch. If the Notion task already has someone else assigned, stop before claiming it and report who; the coordinator asks the user.
 - The user already agreed to the hand-over step: push, open the PRs **in draft** with the PR skill named in the config, and write the Validation note. Skip opening the editor.
-- Draft each PR's verify section (heading named in the config): what to check in production after the deploy, or why nothing applies. Return the draft; do not put it in the PR body.
+- Draft each PR's verify section (heading named in the config): what to check in production after the deploy, or why nothing applies. Return the draft; do not put it in the PR body yet. Pass the same draft to `validation-note`, whose last section, *How to verify in prod*, is its runnable version (setup, commands, checkboxes); the two must say the same.
 - Return: the PR links, the head SHA of each, the Validation note's path, the new scenarios, the verify-section drafts, and anything that needs a decision.
 
-Show the verify-section drafts to the user in the next batched message. After their ok, a mechanical worker adds them to the PR bodies.
+Show the verify-section drafts to the user in the next batched message. After their ok, a mechanical worker adds them to the PR bodies; if the user changes a draft, the same worker has `validation-note` update section 7 to match.
 
 The worker does not start the next task and does not touch the Hub.
 

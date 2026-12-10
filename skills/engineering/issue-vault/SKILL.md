@@ -80,6 +80,7 @@ Once a task is implemented, `Validation/` holds one note per task explaining wha
 - **Name:** `<L> - PROJ-XXXX - <Short name>.md`. `<L>` is the task's letter from the Hub; `PROJ-XXXX` is the task's ID in Notion; the short name is a few English words. Before hand-over (no letter, no ID yet), use the ticket's number, `NN - <Short name>.md`, and rename the note (fixing any wikilinks to it) once the letter and ID exist. Notes named `NN - PROJ-XXXX - ...` by older Issues keep their names.
 - **Local:** like `Exploration/`, it is never copied to Notion, so it may link `Exploration/` files and local paths. Specs and Tickets must still not link to it.
 - **Never a work log:** a note describes the accumulated state of the task's branches, not one commit after another.
+- **Prod checks live in two places that must match:** the PR's verify section (the source of truth) and the note's last section, *How to verify in prod*, which adds the commands and setup. A change to either is made to both.
 
 ### Notion takes over after `/to-notion`
 

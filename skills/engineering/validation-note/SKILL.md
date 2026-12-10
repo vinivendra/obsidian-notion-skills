@@ -46,6 +46,10 @@ repos:
 ### Body
 
 ```markdown
+```table-of-contents
+title: 
+maxLevel: 2
+```
 # <L> · PROJ-XXXX: <Short name>
 
 Task: [<task title>](<Notion task URL>)
@@ -60,7 +64,10 @@ Task: [<task title>](<Notion task URL>)
 ## 4. Needs a human look
 ## 5. How to validate
 ## 6. Not in this task        (optional)
+## 7. How to verify in prod
 ```
+
+The `table-of-contents` block (an Obsidian index of the `##` headings) goes right after the frontmatter in every note. Add it to older notes that lack it on their next refresh.
 
 Leave out the task line until the task exists in Notion; add it on the first refresh after it does. PR references use the letter form from `issue-vault` (`A OS #18`); before hand-over, `#123` alone.
 
@@ -127,10 +134,20 @@ Then, for what the new commits add:
 
 **6. Not in this task.** What the task explicitly leaves to other tasks, when that would otherwise surprise a reviewer.
 
+**7. How to verify in prod.** Always the last section. It is the runnable version of the PR's verify section (the section the PR body carries, whose heading `issue-flow`'s config names): what the user checks in production after the deploy. The PR body is the source of truth; when the section is not in the PR yet, draft it here and give the draft back to the caller to put in the PR body. Both must say the same thing: the note adds the commands and setup, never different checks.
+
+- Open with one line naming the source PR(s), and what must already be in prod (other tasks' PRs) before the checks mean anything.
+- **Setup (prod):** one fenced block per terminal, as in section 5: the profile or login, any helper function (for example one that runs a log query and prints rows as JSON), and the lookups for resource names. Read-only: never write to prod to test it. A name you cannot know (a log group in another account, a dashboard) gets a lookup command or a plain "pick it" line; never a guess presented as fact.
+- **Scenarios:** unchecked checkboxes numbered `P1`, `P2`... (so they never collide with section 5's `S` numbers), each with what to run or look at and what to expect, in the same format as section 5. A check with no command (a dashboard, an analytics tool, an app store release) says where to look and what to compare.
+- A check that only happens when something real occurs (an incident, a campaign) is still a scenario, marked *(only when <event> happens; don't force it)*.
+- A task whose PR says it has no production effect gets one line saying so and why, and no scenarios.
+
 ### Refreshing
 
-Rewrite the note from the current accumulated diff; do not append a section for the new commits. The exception is the scenarios in *How to validate*: existing ones are kept, updated or cancelled only as described above, never rewritten from scratch. Keep any other text the user added by hand unless it is now wrong (then ask). Update `reflects` last.
+Rewrite the note from the current accumulated diff; do not append a section for the new commits. The exception is the scenarios in *How to validate* and *How to verify in prod*: existing ones are kept, updated or cancelled only as described above, never rewritten from scratch (the `P` scenarios follow the same `[x]` / `[-]` / *(updated in `<sha>`)* rules as the `S` ones).
+
+On every refresh, also ask whether the new commits change what is true in production: a different log line or field, a renamed resource, a new dependency on another PR being deployed first, a new failure mode worth watching, a check that no longer applies. If so, update section 7 and tell the caller that the PR's verify section needs the same change; the two never drift apart. Keep any other text the user added by hand unless it is now wrong (then ask). Update `reflects` last.
 
 ## 3. Report
 
-Say where the note is, whether it is new or refreshed, which new scenarios were added, which existing scenarios should be rerun as written (and why), which were updated in place, which were cancelled with `[-]`, and which no longer apply or needed changes but were already `[x]`.
+Say where the note is, whether it is new or refreshed, whether section 7 changed (and so the PR's verify section must change too, with the text to put there), which new scenarios were added, which existing scenarios should be rerun as written (and why), which were updated in place, which were cancelled with `[-]`, and which no longer apply or needed changes but were already `[x]`.

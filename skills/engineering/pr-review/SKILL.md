@@ -81,7 +81,9 @@ Work the agreed fixes on the branches in scope, one PR at a time, upstream PRs f
 
 Refresh a task's Validation note only when its fixes add behaviour or change existing behaviour significantly. Minor fixes (small corrections, renames, refactors, wording, logging, docs or comments) leave the note as it is; say so in the report, with the reason.
 
-For each task that qualifies, call the Skill tool with "validation-note". Tell it the user already agreed to the update, and pass it the comments handled in this run: each one's link, verdict, and the commit that addressed it (or why nothing changed). They belong in *Needs a human look*. Tell it which fixes changed behaviour, so it adds scenarios for those only. Relay what it reports: new scenarios, and existing ones to rerun as written.
+**Prod verification, regardless of size.** Even a fix too small for new scenarios can change what is true in production: a different log line or field, a renamed resource, a new ordering dependency on another PR's deploy, a new failure to watch. For every fix, decide whether the PR's verify section (heading in `issue-flow`'s `config.local.md`) and the Validation note's *How to verify in prod* section are still right. If not, plan the change at the first stop (it is part of the plan the user agrees to), then edit the PR body's verify section (replace only that section, keep the rest of the body) and have `validation-note` update section 7 in the same run, so the two never drift apart. A comment that is answered without a code change can still show the verify section was unclear: fix the text then too.
+
+For each task that qualifies for new scenarios, call the Skill tool with "validation-note". Tell it the user already agreed to the update, and pass it the comments handled in this run: each one's link, verdict, and the commit that addressed it (or why nothing changed). They belong in *Needs a human look*. Tell it which fixes changed behaviour, so it adds scenarios for those only, and which changed the prod verification, so it updates section 7. Relay what it reports: new scenarios, and existing ones to rerun as written.
 
 ## 6. Push
 
@@ -132,4 +134,4 @@ On a yes:
 
 ## 10. Report
 
-Per PR: the commits pushed, whether the bot review was rerun and why, each comment with its verdict and the link to the reply, the threads resolved, and what the Validation note refresh reported (new scenarios, and existing scenarios to rerun as written), or that the note was left as it is because the fixes were minor.
+Per PR: the commits pushed, whether the bot review was rerun and why, each comment with its verdict and the link to the reply, the threads resolved, what the Validation note refresh reported (new scenarios, and existing scenarios to rerun as written), or that the note was left as it is because the fixes were minor, and whether the verify section in the PR body and section 7 of the note changed (and why), or that neither needed to.
