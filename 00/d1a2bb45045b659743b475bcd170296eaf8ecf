@@ -1,0 +1,19 @@
+skills/engineering/issue-vault/SKILL.md
+  s_e87cfaf576248b::t_97c337e59a06c8 115-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "00d1a2bb45045b659743b475bcd170296eaf8ecf",
+  "prompts": {},
+  "sessions": {
+    "s_e87cfaf576248b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d446a58-d535-4221-8ea3-92cc899ec57e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Vini Vendramini <vinivendra@me.com>"
+    }
+  }
+}
