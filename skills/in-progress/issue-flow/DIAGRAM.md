@@ -1,6 +1,6 @@
 # Hub diagram format
 
-The Hub opens with one Mermaid diagram of the work left: the user reads it at a glance, and the coordinator reads it as the dependency graph between work items (what blocks what, which PRs share a review wave). Only the coordinator edits it.
+The Hub opens with one Mermaid diagram of the work left: the user reads it at a glance, and the orchestrator reads it as the dependency graph between work items (what blocks what, which PRs share a review wave). Only the orchestrator edits it.
 
 Add it at hand-over, when the tasks exist. Before that there is nothing to draw.
 

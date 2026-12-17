@@ -14,7 +14,7 @@ Call the Skill tool with "issue-vault" for where Issues live and how to find the
 
 - **Scope.** By default, the PRs of the task the current branch belongs to. The user or `/issue-flow` may instead name a set of PRs, or "every open PR of the Issue" (from the Hub's task table). Each step below then runs over every PR in scope, and each stop shows all of them in one message, grouped by PR reference (`A OS #18`), with items numbered across the whole message so the user can answer in one reply.
 - **Review skill.** The skill that runs the review bots over a PR, named under **Review skill** in `issue-flow`'s `config.local.md` (next to its `SKILL.md`), along with what to do after it posts. Without that file, ask the user which skill it is, or fall back to `/code-review`.
-- **Stages.** Run whole, the skill goes from step 1 to step 10. `/issue-flow` runs it one stage at a time, in separate workers, and makes the stops and the bot reviews itself:
+- **Stages.** Run whole, the skill goes from step 1 to step 10. `/issue-flow` has the task's session run it whole, asking the user separately before any new bot review, even when step 7 clearly calls for one. A brief may instead ask for one stage:
   - **Judge**: steps 1 and 2, then return the step 3 tables instead of asking. Change nothing.
   - **Fix**: steps 4 to 6 for the fixes the user agreed to (given in the prompt), then the step 7 decision: return whether each PR needs a new bot review (yes, no, or unsure) and why, without running it.
   - **Reply**: step 9 for the replies the user approved (given in the prompt), then step 10.

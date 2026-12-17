@@ -1,5 +1,5 @@
 interface:
   display_name: "Issue Flow"
-  short_description: "Coordinate an Issue from a short-lived main thread"
+  short_description: "Orchestrate an Issue, one session per task"
 policy:
   allow_implicit_invocation: false

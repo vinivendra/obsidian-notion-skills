@@ -2,7 +2,7 @@
 
 Each review run is expensive, so this is where orchestration matters most: review each PR as few times as possible, and never review code that other open work can still change.
 
-Keep the detail in `Reviews.md` (create it and link it from the Hub): one section per PR, headed with its reference (`## B OS #18`), holding each round's head SHA, findings, decisions and replies. The Hub only says what waits.
+Keep the detail in `Reviews.md` (create it and link it from the Hub): one section per PR, headed with its reference (`## B OS #18`), holding each round's head SHA, findings, decisions and replies. The session working on a PR writes that PR's section. The Hub only says what waits.
 
 ## Waves
 
@@ -20,22 +20,19 @@ Record each wave in the Hub's **Decisions** when it is formed.
 The review skill (named in the config) runs the bots over a PR and seals it with an approving comment on its head.
 
 1. **Ask first.** Name the wave's PRs and how many review runs that is. Run nothing without a yes.
-2. **Run, without the grilling.** One worker per PR, one at a time, each following the review skill up to the point where it would ask the dev about findings. It stops there and returns the findings, numbered, with its own recommendation for each.
-3. **Batch the decisions.** Send the user one message with every PR's findings grouped by PR reference, each answerable by number (accept, reject, change). Record the answers in `Reviews.md`.
-4. **Finish each run.** Resume each worker (SendMessage) with the user's answers so the review skill can seal and record the run.
-5. **Fixes.** Accepted findings become fix work: one worker per PR (`opus`, `medium`), in the wave's order, upstream first. A fix that changes what is true in production also updates the PR's verify section and the Validation note's *How to verify in prod* section, together. A fix that would change a PR outside this wave, or one already sealed, is a pause-and-report.
-6. **Re-run only when needed.** A PR needs another review run only when its head changed after its seal. Ask first, as in step 1. The aim is one sealing run per PR, on its final head.
-7. **Ready.** When every PR of the wave is sealed on its current head, a mechanical worker (`sonnet`, `low`) marks them ready for review. Set their tasks' phase to `Human reviews`.
+2. **Run.** The task's session follows the review skill for its PR, one PR at a time, upstream first. The brief names the exact base to review against. The session asks the user about the findings itself; point the user there with a short recommendation per finding.
+3. **Fixes.** The same session makes the accepted fixes. A fix that changes what is true in production also updates the PR's verify section and the Validation note's *How to verify in prod* section, together. A fix that would change a PR outside this wave, or one already sealed, is a pause: the session reports it before making it.
+4. **Re-run only when needed.** A PR needs another review run only when its head changed after its seal. The session asks the user before each one. The aim is one sealing run per PR, on its final head.
+5. **Ready.** When every PR of the wave is sealed on its current head, ask the user whether they can leave draft; on a yes, a subagent (`sonnet`, `low`) marks them ready for review. Set their tasks' phase to `Human reviews`.
 
 ## Human reviews
 
 Check for comments only when the user asks ("check reviews"). Never poll.
 
-1. **Gather and judge.** One worker (`opus`, `medium`) follows `pr-review`'s gather and judge stages over every open PR of the Issue that has new comments, and returns one verdict table per PR. It changes nothing.
-2. **Batch the decisions.** One message to the user: every PR's table, each comment answerable by number, with the drafted fix for valid ones.
-3. **Fix.** Workers follow `pr-review`'s fix stage, one PR at a time, in dependency order: fix, refresh the Validation note only if the fixes add or significantly change behaviour, push, and say whether the fixes need a new bot review and why. Whatever the size of the fix, the worker also says whether it changes what is true in production; if it does, it updates the PR body's verify section and the Validation note's *How to verify in prod* section together, and reports both edits.
-4. **Re-review only when needed.** Plan a bot review, as in *Bot reviews* above (asking first), only for the PRs whose worker said the fixes need one; for a PR the worker was unsure about, give the user its reasons and let them decide. The others go back to humans without a new run.
-5. **Reply.** Draft every reply, each starting with `[claude]` (`[claude] Nit:` for a minor, non-blocking point), and show them together. Post nothing without the user's ok; then a mechanical worker follows `pr-review`'s reply stage (reply, resolve bot threads only).
+1. **Gather.** One subagent (`sonnet`, `low`) lists the open PRs of the Issue with new comments: how many, from whom. It judges and changes nothing.
+2. **Work through them.** Each of those PRs goes to its task's session, in dependency order, to follow `pr-review` from start to end. The user agrees the plan and the replies there.
+3. **Bot reviews stay behind the gate.** The session asks the user, there, before any new bot review, even one `pr-review` finds clearly needed; the brief says so. A PR that needs none goes back to humans without a new run.
+4. **Replies.** Each starts with `[claude]` (`[claude] Nit:` for a minor, non-blocking point), and none is posted without the user's ok. Only bot threads are resolved.
 
 ## Done when
 
