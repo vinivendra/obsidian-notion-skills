@@ -30,9 +30,9 @@ Copy this file to `config.local.md` in the same folder and fill it in. `config.l
 
 - Rules about environments (for example: never deploy to a shared dev environment; validate locally).
 
-## Sessions and shared resources
+## Subagents and shared resources
 
 - **Language:** the language to talk to the user in, if it differs from the Hub's.
-- **Standing permissions:** what sessions may do without asking each time (for example: use the test phone), and what always needs a yes.
-- **Devices, simulators and ports:** each one that only one session can use at a time, and how to check that it is free.
+- **Standing permissions:** what subagents may do without asking each time (for example: use the test phone), and what always needs a yes.
+- **Devices, simulators and ports:** each one that only one subagent can use at a time, and how to check that it is free.
 - **Slow tests:** per project, how to run one test file, how to reset the app, and where the full recipe is written.

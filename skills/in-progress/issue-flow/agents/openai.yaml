@@ -1,5 +1,5 @@
 interface:
   display_name: "Issue Flow"
-  short_description: "Orchestrate an Issue, one session per task"
+  short_description: "Orchestrate an Issue, handing task work to subagents"
 policy:
   allow_implicit_invocation: false

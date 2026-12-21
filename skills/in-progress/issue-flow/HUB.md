@@ -15,7 +15,7 @@ flowchart TD
 
 **Phase:** Implementation · **Updated:** 2026-12-04
 
-**Next:** C: open the draft PR in order-service (C's session, sonnet).
+**Next:** C: open the draft PR in order-service (subagent, sonnet).
 
 ## Waiting on you
 

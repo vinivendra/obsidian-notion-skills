@@ -44,7 +44,7 @@ The `Hub.md` note at the root of an **Issue**: a Mermaid diagram of the work lef
 The A, B, C... label a **Task** gets at **hand-over**, in **Ticket** order. Tasks are referred to as `A PROJ-123` and their PRs as `A OS #18` (letter, repo initials, number).
 
 **Orchestrator**:
-The short-lived main session run by `issue-flow`: it reads the **Hub**, decides, delegates each **Task** to a session of its own (or a subagent, for a short job), checks the results, and writes the state back. Its sessions belong to it: the next orchestrator starts new ones.
+The short-lived main session run by `issue-flow`: it reads the **Hub**, decides, hands task work to subagents, holds the conversations with the user, checks the results, and writes the state back.
 
 **Wave**:
 A set of PRs reviewed together because they stack or share a contract, so a fix in one is seen before the others are sealed.
