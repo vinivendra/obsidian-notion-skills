@@ -89,7 +89,7 @@ An Issue moves through two phases:
 1. **Vault-owned.** `/grill-me`, `/to-spec` and `/to-tickets` write `Grilling.md`, `Spec.md` and `Tickets/` here.
 2. **Notion-owned.** `/to-notion` copies the Tickets into the Notion Story as tasks, adds a `Solução técnica` summary to the Story, and marks `Spec.md` and the ticket files with an out-of-date banner. From then on the Spec and Tickets are read and changed only in Notion, always in Portuguese. `Exploration/`, `Grilling.md` and the `ℹ️` note stay valid and writable.
 
-Before reading or writing a Spec or Ticket, check which phase the Issue is in. If it is Notion-owned, or you are about to write to Notion, read [NOTION.md](./NOTION.md) first: it defines the banner, where the Story and its tasks are, and the format for writing them.
+Before reading or writing a Spec or Ticket, check which phase the Issue is in. If it is Notion-owned, or you are about to write to Notion, read [NOTION.md](./NOTION.md) first: it defines the banner, where the Story and its tasks are, and the format for writing them. When the user starts work on a Notion task (grilling or implementing it), claim it as NOTION.md's *Claiming a task* says.
 
 ### Spec and Tickets are portable
 

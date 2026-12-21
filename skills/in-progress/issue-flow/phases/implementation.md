@@ -20,7 +20,7 @@ Implement tasks in dependency order. A task starts only when everything it is bl
 
 For each task, one subagent (`opus`, `medium`; `sonnet`, `medium` for a mechanical task) with this job:
 
-- Follow `implement`'s `SKILL.md` for this one task, on its branch. If the Notion task already has someone else assigned, stop before claiming it and report who; the orchestrator asks the user.
+- Follow `implement`'s `SKILL.md` for this one task, on its branch. Claim the Notion task first: if nobody is assigned, assign the user and report that you did; if someone else is, stop before claiming it and report who, and the orchestrator asks the user.
 - Run the hand-over step the user agreed to: push, open the PRs **in draft** with the PR skill named in the config, and write the Validation note. Skip opening the editor.
 - Add each PR's verify section (heading named in the config) as `implement` says: what to check in production after the deploy, or why nothing applies. Pass the same text to `validation-note`, whose last section, *How to verify in prod*, is its runnable version (setup, commands, checkboxes); the two must say the same.
 - Report: the PR links, the head SHA of each, the Validation note's path, the new scenarios, the verify-section text, and anything that needs a decision.

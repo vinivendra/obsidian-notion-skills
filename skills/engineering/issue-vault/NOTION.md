@@ -28,7 +28,7 @@ One page in the Tasks data source per ticket, linked to the Story through the re
 - **Story relation:** the Story's URL.
 - **Status:** the data source's default (`To do`) on creation.
 - **Label:** the options that fit the repo (`Back-end`, `Mobile` and so on), chosen from the schema's options.
-- Leave auto-filled and team-owned properties alone: ID, dates, assignee, pull requests. (The assignee is set later, by `implement`, when the user starts the task.)
+- Leave auto-filled and team-owned properties alone: ID, dates, assignee, pull requests. (The assignee is set later, when the user starts the task: see *Claiming a task*.)
 
 **Body**
 
@@ -54,6 +54,16 @@ Blocking edges are page mentions of the other tasks, so blockers must exist befo
 
 The portability rules still hold: no links to `Exploration/`, the `ℹ️` note or local paths; inline the evidence instead. No file paths or code snippets beyond what the ticket already justified.
 
+## Claiming a task
+
+Whenever the user starts work on a task, grilling it or implementing it, check its assignee (the person property the schema names for it) before anything else:
+
+- **The user is assigned:** carry on.
+- **Nobody is assigned:** assign the user's own Notion account, without asking first, and tell the user you did.
+- **Someone else is assigned:** stop before any work. Tell the user who it is and wait for their go-ahead; then add the user without removing anyone, and say so.
+
+`implement` also sets the task's `Status` to the in-progress option when it claims it; a grill leaves the status alone.
+
 ## `Solução técnica`
 
 A section at the **end** of the Story page, under the heading `## Solução técnica`. It is a short, high-level summary of the technical solution for the team, not the Spec:
@@ -68,7 +78,7 @@ If the section already exists, replace it in place; never add a second one.
 
 ## Writing to Notion
 
-Notion is shared with the team, so before any write, show the user what will change (the new or changed tasks, the `Solução técnica` text, or a diff against what is there) and get a yes. After writing, fetch the pages again and check they read as intended.
+Notion is shared with the team, so before any write (other than claiming a task, above), show the user what will change (the new or changed tasks, the `Solução técnica` text, or a diff against what is there) and get a yes. After writing, fetch the pages again and check they read as intended.
 
 ## The out-of-date banner
 

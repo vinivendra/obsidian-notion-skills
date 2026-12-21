@@ -14,8 +14,8 @@ This session is the **orchestrator** of one Issue. It decides, delegates to suba
 1. **Find the Issue.** Call the Skill tool with "issue-vault". Title this chat `<N> Orchestration`, even if an earlier orchestrator has that title. If the user brought a single standalone task, say an orchestrator would only add cost, suggest doing it in a plain chat, and stop.
 2. **Local config.** Read [config.local.md](./config.local.md) if it exists. It names the user's own tools, resources and permissions, and overrides the generic roles named below. Without it, use [config.example.md](./config.example.md) as the list of roles and ask the user for any that a step needs.
 3. **Top of the Hub.** List the headings of the Issue's `Hub.md` with line numbers (`grep -n '^#'`) and read from the first line to the end of `## Tasks`: the diagram (the dependency graph between work items), the state, what waits on the user, the tasks. Search **Decisions** for a task before briefing it. If there is no Hub, create it now ([format](./HUB.md); the Issue is in Exploration) and tell the user.
-4. **Leftovers.** Check whether a previous orchestrator chat of this Issue is still open (`list_sessions`, with the Issue's sidebar section as `group` when it has one), and any session an earlier version of this skill started that is still working or waiting on the user.
-5. **Say where things stand** in a few lines: the phase, the Hub's **Next**, what waits on the user, and the leftovers. If a previous orchestrator is still open, ask the user to archive it or stop using it, since two would both edit the Hub. Propose one next step and wait for the answer.
+4. **Leftovers.** List the open sessions (`list_sessions`, with the Issue's sidebar section as `group` when it has one) and note any that an earlier version of this skill started that is still working or waiting on the user.
+5. **Say where things stand** in a few lines: the phase, the Hub's **Next**, what waits on the user, and the leftovers. Propose one next step and wait for the answer.
 
 Then read only the file for the phase that step belongs to:
 [Exploration](./phases/exploration.md) · [Planning](./phases/planning.md) · [Implementation](./phases/implementation.md) · [Validation](./phases/validation.md) · [Reviews](./phases/reviews.md) (bot and human) · [Deploy](./phases/deploy.md)
@@ -89,6 +89,7 @@ A subagent knows only its brief. Include:
 - PRs are opened in draft and stay in draft until they are ready for human review.
 - A PR goes to human review only after the review skill has approved its current head and its body has the verify section (see config).
 - Never reply to, resolve or react to a human's comment without the user's ok for that reply.
+- **Claim a task when work on it starts.** Before grilling or implementing a task, check its Notion assignee as issue-vault's NOTION.md (*Claiming a task*) says. For a grill in this chat, do it yourself. For an implementation, the subagent does it and reports whether it assigned the task; tell the user in the next summary.
 - Never touch the Issue's `ℹ️` note.
 - Never answer for the user in Notion, Slack or GitHub beyond what they approved.
 
