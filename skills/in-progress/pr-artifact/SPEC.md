@@ -116,12 +116,15 @@ One JSON file per page. Text fields accept `` `code` `` and `[text](https://...)
   "title": "My concerns",
   "lead": "Two concerns. The first could charge a customer twice.",
   "points": [
-    { "title": "Does the retry reuse the key?", "kind": "question", "text": "The concern, in one or two sentences.", "why": "The consequence.", "path": "src/payment/retry.go", "from": 44, "to": 48, "highlight": [45] },
-    { "title": "No alarm on the retry queue", "kind": "change request", "text": "...", "where": "outside the diff: `infra/alarms.ts`" }
+    { "title": "Does the retry reuse the key?", "kind": "question", "text": [
+        "When a payment times out, we do not know whether the provider charged the customer or not: the answer was lost, not necessarily the payment. That is why the provider asks for a key with each request. Two requests with the same key count as one payment.",
+        "This PR sends the request a second time, but the key seems to be created inside the function that is repeated, so each attempt would carry a new one. If the first attempt did go through, the provider would see a second, separate payment."
+      ], "why": "A customer could be charged twice for one order.", "path": "src/payment/retry.go", "from": 44, "to": 48, "highlight": [45] },
+    { "title": "No alarm on the retry queue", "kind": "change request", "text": ["One or two paragraphs, as above."], "where": "outside the diff: `infra/alarms.ts`" }
   ],
   "verified": ["What was confirmed, and how."],
   "unverified": ["What could not be confirmed, and why."]
 }
 ```
 
-  Points are numbered P1, P2... in order. Each has `path` with lines, or `where` in words when it is not in one place in the code.
+  Points are numbered P1, P2... in order. `text` is a list of paragraphs, and the build rejects a point with under 50 words in it. `why` is the consequence in one sentence. Each point has `path` with lines, or `where` in words when it is not in one place in the code.

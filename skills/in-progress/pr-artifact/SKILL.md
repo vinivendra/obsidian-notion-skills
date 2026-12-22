@@ -61,7 +61,11 @@ Without a clone, leave `--clone` out and it reads through `gh`. Fetch first, so 
 
 ### The private review section
 
-`review` lists the concerns of whoever is reviewing. It exists for one use: `github-review`, on someone else's PR. Never put one on the user's own PR, where the review bots' comment and the PR body already do that job. It is private to the user: a normal build shows it, and a `--public` build leaves it out. Keep the concerns in that section only, since every other section can be published.
+`review` lists the concerns of whoever is reviewing. It exists for one use: `github-review`, on someone else's PR. Never put one on the user's own PR, where the review bots' comment and the PR body already do that job. It is private to the user: a normal build shows it, and a `--public` build leaves it out.
+
+**Explain each concern, do not just state it.** The reader has not read the code and wants to understand, not to look things up. Write one or two paragraphs in plain language: first the context (what this part of the system does, for whom, and what the PR changes there), then the concern (what could go wrong, in which situation, and what the customer or the team would notice). Stay at the level of behaviour and business rules; name code only where it helps to find the place, since the excerpt is right below. If you are not sure it is a problem, say what would settle it.
+
+Keep the concerns in that section only, since every other section can be published.
 
 ## 4. Check it
 

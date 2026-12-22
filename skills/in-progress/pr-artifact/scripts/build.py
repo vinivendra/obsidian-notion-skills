@@ -48,6 +48,10 @@ def md(text):
     return re.sub(r'\[([^\]]+)\]\((https://[^)\s]+)\)', r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
 
 
+def paragraphs(text):
+    return text if isinstance(text, list) else [text]
+
+
 class Source:
     def __init__(self, repo, clone):
         self.repo, self.clone, self.cache = repo, clone, {}
@@ -113,6 +117,8 @@ def check(spec, src):
     for i, p in enumerate(spec.get('review', {}).get('points', []), 1):
         if not p.get('title') or not p.get('text') or not (p.get('path') or p.get('where')):
             die(f'point {i}: give "title", "text", and "path" with lines or "where"')
+        if len(' '.join(paragraphs(p['text'])).split()) < 50:
+            die(f'point {i}: "text" is too short. Explain the context and the concern in one or two paragraphs')
     arch = spec.get('architecture')
     if arch:
         ids = [n['id'] for n in arch['nodes']]
@@ -238,12 +244,14 @@ class Page:
         v, t, o = self.s['review'], self.t, ''
         for i, p in enumerate(v['points'], 1):
             kind = f'<span class="flag">{e(p["kind"])}</span>' if p.get('kind') else ''
+            text = ''.join(f'<p>{md(x)}</p>' for x in paragraphs(p['text']))
+            text += f'<p>{self.stop(p)}</p>' if p.get('stop') else ''
             why = f'<p><b>{t["why"]}:</b> {md(p["why"])}</p>' if p.get('why') else ''
             if 'path' in p:
                 where = self.excerpt(p, f'P{i}') + self.links([p])
             else:
                 where = f'<p><b>{t["where"]}:</b> {md(p["where"])}</p>'
-            o += f'<li class="point"><h3><span class="num">P{i}</span> {md(p["title"])}{kind}</h3><p>{md(p["text"])}{self.stop(p)}</p>{why}{where}</li>'
+            o += f'<li class="point"><h3><span class="num">P{i}</span> {md(p["title"])}{kind}</h3>{text}{why}{where}</li>'
         lists = ''
         for key in ('verified', 'unverified'):
             if v.get(key):
