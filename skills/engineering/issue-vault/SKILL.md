@@ -113,10 +113,9 @@ When a chat is about an Issue (usually because the user said "Issue N"), once th
 
 - **Section.** Look at the sidebar sections (`mcp__ccd_sidebar__list_sections`). If one is named `<N> Dev` (`1 Dev`), move this session into it (`mcp__ccd_sidebar__move_sessions`). If there is none, leave the session where it is; never create the section.
 - **Title** (`mcp__ccd_session_mgmt__set_session_title`):
-  - About one task or PR: start with the task's full name, then a colon, then a very short title of 2 or 3 words: `<N>-<letter> <repo initials> #<number>: <title>` (`1-C BA #12: Review fixes`). With no PR yet: `<N>-<letter>: <title>` (`1-C: Implementation`).
+  - About one task: the task's letter, then the step the chat is starting on, nothing else: `<letter> <step>` (`A Grill`, `B Implementation`, `C Reviews`, `D Exploration`). The section already carries the Issue's number, so the title leaves it out. The step is one word, in English: `Grill`, `Exploration`, `Planning`, `Implementation`, `Validation`, `Reviews`, `Deploy`, or another single word when none of these fits.
   - About the Issue as a whole: the Issue's number and a very short title: `<N> <title>` (`1 Error screen`). When unsure of the title, or when the user is starting a new Issue, use `<N> Orchestration`, unless a session with that name already exists (check with `mcp__ccd_session_mgmt__list_sessions`); then pick a short title for what this chat is about.
-  - Write the short title in the language the chat is in.
-- Rename again only if the chat moves to a different task, and say so. If a tool call fails, say so in one line and carry on.
+- Rename again only if the chat moves to a different task or step, and say so. If a tool call fails, say so in one line and carry on.
 
 ## Finding the current Issue
 
