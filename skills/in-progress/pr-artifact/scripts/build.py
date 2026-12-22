@@ -3,6 +3,7 @@
 
 build.py SPEC [--clone DIR]                 write SPEC's .html next to it
 build.py SPEC [--clone DIR] --move-to SHA   point the spec at a new commit, then build
+build.py SPEC [--clone DIR] --public        write SPEC's .public.html, without the private review
 
 Code excerpts are read at the spec's commit, from a local clone when given,
 otherwise from GitHub through `gh`. The working tree is never touched.
@@ -10,17 +11,26 @@ otherwise from GitHub through `gh`. The working tree is never touched.
 import argparse, datetime, html, json, pathlib, re, subprocess, sys
 from urllib.parse import quote
 
+sys.dont_write_bytecode = True  # keep the skill folder clean
+import diagrams  # noqa: E402
+
 UI = {
     'en': dict(prev='Previous', next='Next', nextcase='Next case', step='Step {k} of {n}', case='Case', before='Before',
                after='After this PR', arow='After', same='Before and after: the same', none='None', stop='See code stop {n}',
                lines='lines {a} to {b}', code='Code for stop {n}', at='at commit', cards='Top first', flow='In order',
                asof='This page describes commit {sha}, as of {date}. Later commits may differ.',
+               new='new', changed='changed', removed='removed', arch='Pick a component to see its part in the change.',
+               points='Points to review: {n}', private='Private: this section is left out of the published page.',
+               verified='Checked', unverified='Not checked', where='Where', why='Why it matters',
                keys='Pick a case, then use Previous and Next. With a case or step number focused, the arrow keys move too.',
                links='If a link does not open from this preview, use the path and lines next to it.'),
     'pt': dict(prev='Anterior', next='Próximo', nextcase='Próximo caso', step='Passo {k} de {n}', case='Caso', before='Antes',
                after='Depois desta PR', arow='Depois', same='Antes e depois: igual', none='Nada', stop='Ver parada {n} do código',
                lines='linhas {a} a {b}', code='Código da parada {n}', at='no commit', cards='Do topo para a base', flow='Em ordem',
                asof='Esta página descreve o commit {sha}, em {date}. Commits seguintes podem mudar algo.',
+               new='novo', changed='mudou', removed='removido', arch='Escolha um componente para ver o papel dele na mudança.',
+               points='Pontos para revisar: {n}', private='Privado: esta seção fica fora da página publicada.',
+               verified='Conferido', unverified='Não conferido', where='Onde', why='Por que importa',
                keys='Escolha um caso e use Anterior e Próximo. Com um caso ou número em foco, as setas também funcionam.',
                links='Se um link não abrir daqui, use o caminho e as linhas ao lado dele.'),
 }
@@ -54,10 +64,13 @@ class Source:
 
 
 def ranges(spec):
-    for i, stop in enumerate(spec['tour']['stops'], 1):
-        yield i, stop
+    for i, stop in enumerate(spec.get('tour', {}).get('stops', []), 1):
+        yield f'stop {i}', stop
         for more in stop.get('more', []):
-            yield i, more
+            yield f'stop {i}', more
+    for i, point in enumerate(spec.get('review', {}).get('points', []), 1):
+        if 'path' in point:
+            yield f'point {i}', point
 
 
 def move(spec, src, sha):
@@ -72,7 +85,7 @@ def move(spec, src, sha):
         hits = [n for n in range(len(new) - len(old) + 1) if new[n:n + len(old)] == old]
         if not hits:
             r['redo'] = True
-            changed.append(f"stop {i}: {r['path']} {r['from']}-{r['to']}")
+            changed.append(f"{i}: {r['path']} {r['from']}-{r['to']}")
             continue
         delta = min(hits, key=lambda n: abs(n - r['from'] + 1)) + 1 - r['from']
         r['from'] += delta
@@ -89,13 +102,34 @@ def check(spec, src):
         die('commit must be the full 40-character SHA')
     for i, r in ranges(spec):
         if r.get('redo'):
-            die(f"stop {i}: the code at {r['path']} changed. Set its new lines and remove \"redo\"")
+            die(f"{i}: the code at {r['path']} changed. Set its new lines and remove \"redo\"")
         total = len(src.lines(spec['commit'], r['path']))
         if not 1 <= r['from'] <= r['to'] <= total:
-            die(f"stop {i}: lines {r['from']}-{r['to']} are outside {r['path']} ({total} lines)")
+            die(f"{i}: lines {r['from']}-{r['to']} are outside {r['path']} ({total} lines)")
         for n in r.get('highlight', []):
             if not r['from'] <= n <= r['to']:
-                die(f'stop {i}: highlighted line {n} is outside the excerpt')
+                die(f'{i}: highlighted line {n} is outside the excerpt')
+    stops = len(spec.get('tour', {}).get('stops', []))
+    for i, p in enumerate(spec.get('review', {}).get('points', []), 1):
+        if not p.get('title') or not p.get('text') or not (p.get('path') or p.get('where')):
+            die(f'point {i}: give "title", "text", and "path" with lines or "where"')
+    arch = spec.get('architecture')
+    if arch:
+        ids = [n['id'] for n in arch['nodes']]
+        if len(set(ids)) != len(ids) or not all(re.fullmatch(r'[a-z][a-z0-9-]*', x) for x in ids):
+            die('architecture: node ids must be unique, lowercase letters, digits and hyphens')
+    for name, items in (('architecture', (arch or {}).get('nodes', []) + (arch or {}).get('edges', [])),
+                        ('sequence', [m for q in spec.get('sequences', []) for m in q['participants'] + q['messages']])):
+        for x in items:
+            if x.get('change') and x['change'] not in diagrams.KINDS:
+                die(f'{name}: change must be one of {", ".join(diagrams.KINDS)}')
+            if x.get('stop') and not 1 <= x['stop'] <= stops:
+                die(f'{name}: there is no code stop {x["stop"]}')
+    for q in spec.get('sequences', []):
+        if not q.get('evidence'):
+            die(f'sequence "{q["title"]}": "evidence" is missing')
+        if q.get('stop') and not 1 <= q['stop'] <= stops:
+            die(f'sequence "{q["title"]}": there is no code stop {q["stop"]}')
     sim = spec.get('simulator')
     if not sim:
         return
@@ -113,7 +147,7 @@ def check(spec, src):
                 die(f'{where}: give either "same", or both "before" and "after"')
             if not s.get('evidence'):
                 die(f'{where}: "evidence" is missing')
-            if s.get('stop') and not 1 <= s['stop'] <= len(spec['tour']['stops']):
+            if s.get('stop') and not 1 <= s['stop'] <= stops:
                 die(f'{where}: there is no code stop {s["stop"]}')
             for side in ('same', 'before', 'after'):
                 for card in s.get(side, {}).get('cards', []):
@@ -148,6 +182,75 @@ class Page:
         note = f'<p class="note">{md(p["note"])}</p>' if p.get('note') else ''
         return f'<section class="side {cls}"><h5>{label}{flag}</h5>{cards}<dl>{facts}</dl>{note}</section>'
 
+    def jump(self, target, text):
+        # A plain #anchor link blanks the page inside GitHub's sandbox.
+        return (f'<button type="button" class="jump" onclick="var s=document.getElementById(&#39;{target}&#39;);'
+                f's.scrollIntoView();s.focus({{preventScroll:true}})">{text}</button>')
+
+    def stop(self, item):
+        n = item.get('stop')
+        return ' ' + self.jump(f'stop-{n}', self.t['stop'].format(n=n)) if n else ''
+
+    def excerpt(self, r, label):
+        src = self.src.lines(self.s['commit'], r['path'])[r['from'] - 1:r['to']]
+        indent = min((len(l) - len(l.lstrip()) for l in src if l.strip()), default=0)
+        code = ''.join(f'<span class="ln{" hl" if n in r.get("highlight", []) else ""}"><i>{n}</i>{e(l[indent:]) or " "}\n</span>' for n, l in enumerate(src, r['from']))
+        return f'<pre tabindex="0" role="region" aria-label="{label}"><code>{code}</code></pre>'
+
+    def links(self, ranges_):
+        return '<ul class="links">' + ''.join(
+            f'<li><a href="{self.url}/blob/{self.s["commit"]}/{quote(r["path"])}#L{r["from"]}-L{r["to"]}" target="_blank" rel="noopener">'
+            f'{e(r["path"].split("/")[-1])}, {self.t["lines"].format(a=r["from"], b=r["to"])}</a><span class="path">{e(r["path"])}</span></li>'
+            for r in ranges_) + '</ul>'
+
+    def architecture(self):
+        a, t = self.s['architecture'], self.t
+        nodes = a['nodes']
+        try:
+            w, h, pos, svg = diagrams.map_layout(nodes, a.get('edges', []))
+        except diagrams.DiagramError as err:
+            die(f'architecture: {err}')
+        start = a.get('start', nodes[0]['id'])
+        radios = boxes = panels = css = ''
+        for i, n in enumerate(nodes, 1):
+            nid, change = n['id'], n.get('change', '')
+            tag = f'<span class="tag">{t[change]}</span>' if change else ''
+            x, y = pos[nid]
+            radios += f'<input class="vh ar{i}" type="radio" name="arch" id="ar-{nid}" aria-label="{e(diagrams.plain(n["name"]))}"{" checked" if nid == start else ""}>'
+            boxes += (f'<label class="node nd{i} {change}" for="ar-{nid}" style="left:{x}px;top:{y}px;width:{diagrams.W}px;height:{diagrams.H}px">'
+                      f'<b>{md(n["name"])}</b><span>{md(n.get("sub", ""))}</span>{tag}</label>')
+            panels += f'<div class="info in{i}"><h3>{md(n["name"])}{tag}</h3><p>{md(n["text"])}{self.stop(n)}</p></div>'
+        return (f'<section><h2>{e(a["title"])}</h2><p class="help">{t["arch"]} {md(a.get("help", ""))}</p><div class="sim arch">{radios}'
+                f'<div class="scroll"><div class="map" style="width:{w:.0f}px;height:{h:.0f}px"><svg class="dia" aria-hidden="true" width="{w:.0f}" height="{h:.0f}">{svg}</svg>{boxes}</div></div>{panels}</div></section>')
+
+    def sequences(self):
+        o = ''
+        for q in self.s['sequences']:
+            try:
+                svg = diagrams.sequence(q, self.t)
+            except diagrams.DiagramError as err:
+                die(f'sequence "{q["title"]}": {err}')
+            o += (f'<section><h2>{e(q["title"])}</h2><p class="help">{md(q.get("text", ""))}</p>'
+                  f'<div class="sim"><div class="scroll" tabindex="0" role="region" aria-label="{e(q["title"])}">{svg}</div><p class="ev">{md(q["evidence"])}{self.stop(q)}</p></div></section>')
+        return o
+
+    def review(self):
+        v, t, o = self.s['review'], self.t, ''
+        for i, p in enumerate(v['points'], 1):
+            kind = f'<span class="flag">{e(p["kind"])}</span>' if p.get('kind') else ''
+            why = f'<p><b>{t["why"]}:</b> {md(p["why"])}</p>' if p.get('why') else ''
+            if 'path' in p:
+                where = self.excerpt(p, f'P{i}') + self.links([p])
+            else:
+                where = f'<p><b>{t["where"]}:</b> {md(p["where"])}</p>'
+            o += f'<li class="point"><h3><span class="num">P{i}</span> {md(p["title"])}{kind}</h3><p>{md(p["text"])}{self.stop(p)}</p>{why}{where}</li>'
+        lists = ''
+        for key in ('verified', 'unverified'):
+            if v.get(key):
+                lists += f'<div class="side {"after" if key == "verified" else "before"}"><h5>{t[key]}</h5><ul class="ticks">' + ''.join(f'<li>{md(x)}</li>' for x in v[key]) + '</ul></div>'
+        return (f'<section id="review" class="stop" tabindex="-1"><h2>{e(v["title"])}</h2><p class="help">{t["private"]}</p><p class="lead">{md(v.get("lead", ""))}</p>'
+                f'<ol class="points">{o}</ol><div class="sides">{lists}</div></section>')
+
     def simulator(self):
         sim, t, o = self.s['simulator'], self.t, []
         cases, layout = sim['cases'], sim.get('layout', 'stack')
@@ -180,28 +283,17 @@ class Page:
                     body = f'<div class="sides one">{self.panel(s["same"], t["same"], "same", layout)}</div>'
                 else:
                     body = f'<div class="sides">{self.panel(s["before"], t["before"], "before", layout)}{self.panel(s["after"], t["after"], "after", layout)}</div>'
-                jump = ''
-                if s.get('stop'):
-                    # A plain #anchor link blanks the page inside GitHub's sandbox.
-                    jump = (f' <button type="button" class="jump" onclick="var s=document.getElementById(&#39;stop-{s["stop"]}&#39;);'
-                            f's.scrollIntoView();s.focus({{preventScroll:true}})">{t["stop"].format(n=s["stop"])}</button>')
+                jump = self.stop(s)
                 o.append(f'<div class="step p{k}"><h4><span>{t["step"].format(k=k, n=n)}</span> {md(s["title"])}</h4><p class="cap">{md(s.get("text", ""))}</p>{body}<p class="ev">{md(s["evidence"])}{jump}</p></div>')
             o.append('</div></section>')
         help_ = f'{t["keys"]} {md(sim.get("help", ""))}'
         return f'<section><h2>{e(sim["title"])}</h2><p class="help">{help_}</p><div class="sim">' + '\n'.join(o) + '</div></section>'
 
     def tour(self):
-        o, sha, tour = [], self.s['commit'], self.s['tour']
+        o, tour = [], self.s['tour']
         for i, s in enumerate(tour['stops'], 1):
-            src = self.src.lines(sha, s['path'])[s['from'] - 1:s['to']]
-            indent = min((len(l) - len(l.lstrip()) for l in src if l.strip()), default=0)
-            code = ''.join(f'<span class="ln{" hl" if n in s.get("highlight", []) else ""}"><i>{n}</i>{e(l[indent:]) or " "}\n</span>' for n, l in enumerate(src, s['from']))
-            links = ''.join(
-                f'<li><a href="{self.url}/blob/{sha}/{quote(r["path"])}#L{r["from"]}-L{r["to"]}" target="_blank" rel="noopener">'
-                f'{e(r["path"].split("/")[-1])}, {self.t["lines"].format(a=r["from"], b=r["to"])}</a><span class="path">{e(r["path"])}</span></li>'
-                for r in [s] + s.get('more', []))
             o.append(f'<li id="stop-{i}" class="stop" tabindex="-1"><h3><span class="num">{i}</span>{md(s["title"])}</h3><p>{md(s["text"])}</p>'
-                     f'<pre tabindex="0" role="region" aria-label="{self.t["code"].format(n=i)}"><code>{code}</code></pre><ul class="links">{links}</ul></li>')
+                     f'{self.excerpt(s, self.t["code"].format(n=i))}{self.links([s] + s.get("more", []))}</li>')
         return f'<section><h2>{e(tour["title"])}</h2><p class="help">{md(tour.get("help", ""))} {self.t["links"]}</p><ol class="tour">' + '\n'.join(o) + '</ol></section>'
 
     def contrast(self):
@@ -217,6 +309,11 @@ class Page:
 
     def css(self):
         base = (pathlib.Path(__file__).parent / 'style.css').read_text()
+        nodes = range(1, len(self.s.get('architecture', {}).get('nodes', [])) + 1)
+        if nodes:
+            base += (','.join(f'.ar{i}:checked~.in{i}' for i in nodes) + '{display:block}\n'
+                     + ','.join(f'.ar{i}:checked~.scroll .nd{i}' for i in nodes) + '{background:var(--sel);box-shadow:0 0 0 2px var(--link)}\n'
+                     + ','.join(f'.ar{i}:focus-visible~.scroll .nd{i}' for i in nodes) + '{outline:3px solid var(--focus);outline-offset:3px}\n')
         cases = self.s.get('simulator', {}).get('cases', [])
         if not cases:
             return base
@@ -230,7 +327,10 @@ class Page:
 
     def render(self):
         s, t = self.s, self.t
-        closing = ''.join(f'<p>{md(p)}</p>' for p in s['closing']['text'])
+        close = s.get('closing', {})
+        closing = (f'<h2>{e(close["title"])}</h2>' if close else '') + ''.join(f'<p>{md(p)}</p>' for p in close.get('text', []))
+        sections = '\n'.join(getattr(self, k)() for k in ('architecture', 'simulator', 'sequences', 'tour', 'review') if s.get(k))
+        points = ' · ' + self.jump('review', t['points'].format(n=len(s['review']['points']))) if s.get('review') else ''
         asof = t['asof'].format(sha=f'<code class="sha">{s["commit"]}</code>', date=s['date'])
         return f'''<!DOCTYPE html>
 <html lang="{'pt-BR' if s.get('lang') == 'pt' else 'en'}">
@@ -245,14 +345,13 @@ class Page:
 <body>
 <main>
 <header>
-<p class="kicker"><a href="{self.url}/pull/{s['pr']}" target="_blank" rel="noopener">{e(s['repo'].split('/')[1])} PR {s['pr']}</a> {t['at']} <code>{s['commit'][:9]}</code></p>
+<p class="kicker"><a href="{self.url}/pull/{s['pr']}" target="_blank" rel="noopener">{e(s['repo'].split('/')[1])} PR {s['pr']}</a> {t['at']} <code>{s['commit'][:9]}</code>{points}</p>
 <h1>{md(s['title'])}</h1>
 <p class="lead">{md(s['lead'])}</p>
 {self.contrast() if s.get('contrast') else ''}
 </header>
-{self.simulator() if s.get('simulator') else ''}
-{self.tour()}
-<section class="open"><h2>{e(s['closing']['title'])}</h2>{closing}
+{sections}
+<section class="open">{closing}
 <p class="help">{asof}</p></section>
 </main>
 </body>
@@ -265,6 +364,7 @@ def main():
     ap.add_argument('spec', type=pathlib.Path)
     ap.add_argument('--clone', help='local clone that has the commit')
     ap.add_argument('--move-to', metavar='SHA', help='full SHA of the new PR head')
+    ap.add_argument('--public', action='store_true', help='build the page to publish, without the review section')
     a = ap.parse_args()
     spec = json.loads(a.spec.read_text())
     spec.setdefault('date', datetime.date.today().isoformat())
@@ -276,8 +376,10 @@ def main():
         a.spec.write_text(json.dumps(spec, ensure_ascii=False, indent=2) + '\n')
         if changed:
             die('the code changed at these ranges, marked "redo" in the spec:\n  ' + '\n  '.join(changed))
+    if a.public:
+        spec.pop('review', None)
     check(spec, src)
-    out = a.spec.with_suffix('.html')
+    out = a.spec.with_name(a.spec.stem + ('.public.html' if a.public else '.html'))
     out.write_text(Page(spec, src).render())
     print(f'{out} ({out.stat().st_size} bytes)')
 

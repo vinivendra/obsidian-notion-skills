@@ -94,3 +94,24 @@ dl>div{grid-template-columns:minmax(0,1fr);gap:0}
 .flow{margin:10px 0 12px;display:grid;gap:24px}
 .flow .card{position:relative}
 .flow .card+.card::before{content:"\2193";position:absolute;left:50%;top:-25px;color:var(--mut)}
+.scroll{overflow-x:auto;padding:4px 0}
+.map{position:relative;margin:0 auto}.map svg{position:absolute;inset:0}
+.dia{display:block;margin:0 auto}
+.dia text{font-size:12.5px;fill:var(--ink)}
+.edge{fill:none;stroke:var(--mut);stroke-width:1.5}.edge.reply{stroke-dasharray:5 4}
+.tip{fill:var(--mut)}.lbg{fill:var(--soft)}
+.dia .new.edge{stroke:var(--a)}.dia .new.tip,.dia text.new{fill:var(--a)}
+.dia .changed.edge{stroke:var(--link)}.dia .changed.tip,.dia text.changed{fill:var(--link)}
+.dia .removed.edge{stroke:var(--b);stroke-dasharray:2 4}.dia .removed.tip,.dia text.removed{fill:var(--b)}
+.life{stroke:var(--line);stroke-width:1.5}.who{fill:var(--bg);stroke:var(--mut)}.who.new{stroke:var(--a)}.who.changed{stroke:var(--link)}.who.removed{stroke:var(--b);stroke-dasharray:4 3}
+.dia .whot{font-weight:600}.div{stroke:var(--line);stroke-dasharray:3 4}.dia .divt{fill:var(--mut);font-style:italic}
+.node{position:absolute;display:flex;flex-direction:column;justify-content:center;text-align:center;border:1px solid var(--mut);border-radius:6px;background:var(--bg);padding:4px 8px;cursor:pointer;line-height:1.25;font-size:13.5px}
+.node:hover{background:#262c36}.node span{font-size:12px;color:var(--mut)}
+.node .tag{position:absolute;top:-10px;right:8px;background:var(--bg)}
+.tag{font-size:11.5px;font-weight:600;line-height:17px;border:1px solid currentColor;border-radius:2em;padding:0 7px;color:var(--ink)}
+.node.new{border-color:var(--a)}.node.new .tag{color:var(--a)}.node.changed{border-color:var(--link)}.node.changed .tag{color:var(--link)}.node.removed{border:1px dashed var(--b)}.node.removed .tag{color:var(--b)}
+.info{display:none;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.info p{max-width:70ch}.info .tag{margin-left:8px;vertical-align:2px}
+.points{display:grid;gap:14px;margin:18px 0}.point{min-width:0;border:1px solid var(--line);border-left:3px solid var(--b);border-radius:6px;background:var(--soft);padding:14px 16px}
+.point h3{font-size:17px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.point>p{margin:6px 0;max-width:76ch}.point .flag{color:var(--b)}
+.ticks{list-style:disc;padding-left:18px;font-size:15px;display:grid;gap:6px;margin-top:6px}
+.open{margin-top:28px}
