@@ -32,8 +32,11 @@ Issues/
     ├── Tickets/
     │   ├── 01 - <Title>.md
     │   └── 02 - <Title>.md
-    └── Validation/             ← one note per implemented task, by /validation-note
-        └── A - PROJ-123 - <Short name>.md
+    ├── Validation/             ← one note per implemented task, by /validation-note
+    │   └── A - PROJ-123 - <Short name>.md
+    └── Artifacts/              ← interactive walkthroughs of the Issue's PRs, by /pr-artifact
+        ├── A - <artifact name>.json   ← the source, edited on new commits
+        └── A - <artifact name>.html   ← the built page, as published on the PR
 ```
 
 Other notes linked from the Hub (`Planning.md`, `Reviews.md`, `Deploy.md` and any the Issue needs) also sit at the Issue's root.
@@ -44,7 +47,7 @@ Each Issue starts as a page in the team's Notion, and the user creates its folde
 
 Every Issue folder's name starts with its number: `<N> - <Issue name>`, counting up from 0. The number is the Issue's short name: when the user says "Issue 3", they mean the folder in `Issues/` whose name starts with `3 - `. A new folder takes the next number after the highest one in `Issues/`; numbers are never reused or changed. The `ℹ️` note inside keeps the bare `<Issue name>`, without the number.
 
-When you mention an Issue to the user, call it `Issue <N>` and add the name the first time. Create `Exploration/`, `Spec.md`, `Tickets/` and `Validation/` lazily, when there is something to put in them.
+When you mention an Issue to the user, call it `Issue <N>` and add the name the first time. Create `Exploration/`, `Spec.md`, `Tickets/`, `Validation/` and `Artifacts/` lazily, when there is something to put in them.
 
 ## Rules
 
@@ -81,6 +84,10 @@ Once a task is implemented, `Validation/` holds one note per task explaining wha
 - **Local:** like `Exploration/`, it is never copied to Notion, so it may link `Exploration/` files and local paths. Specs and Tickets must still not link to it.
 - **Never a work log:** a note describes the accumulated state of the task's branches, not one commit after another.
 - **Prod checks live in two places that must match:** the PR's verify section (the source of truth) and the note's last section, *How to verify in prod*, which adds the commands and setup. A change to either is made to both.
+
+### Artifacts are kept to be republished
+
+A PR's walkthrough is updated from its `.json` whenever the PR gets new commits, so every one made for an Issue is saved here, published or not, and linked from the Hub's **Files**. Like `Validation/`, the folder is never copied to Notion. The `pr-artifact` skill owns the format.
 
 ### Notion takes over after `/to-notion`
 
