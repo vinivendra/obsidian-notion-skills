@@ -74,6 +74,7 @@ A real and unfixed rough edge, reported across [harnesses](https://www.aihero.de
 
 ## It's working if
 
+- Before the first round, it sums up in a few lines what the task is, so you can correct a misreading before answering anything.
 - A round arrives as a numbered list, each question with its recommendation on a separate `➡️` line, and you can answer the whole round by number.
 - Nothing in a round needs another question in the same round answered first.
 - Later rounds ask things the first round could not have asked.
