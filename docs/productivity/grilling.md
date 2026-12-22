@@ -79,7 +79,7 @@ A real and unfixed rough edge, reported across [harnesses](https://www.aihero.de
 - Nothing in a round needs another question in the same round answered first.
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
-- Research running in the background does not stall the round; only the questions that depend on it wait. It starts that research without asking you first, and tells you what it is checking.
+- Research running in the background does not stall the round; only the questions that depend on it wait. It starts that research on its own, before asking any question, and tells you what it is checking.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
 - Question count stays high while round count stays low.
 

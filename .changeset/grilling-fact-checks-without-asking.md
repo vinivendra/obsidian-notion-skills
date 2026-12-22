@@ -2,4 +2,4 @@
 "mattpocock-skills": patch
 ---
 
-grilling: start fact lookups without asking permission, and ask the questions that don't depend on them in the same message, from the first round on.
+grilling: start fact lookups on its own, without asking permission and before asking any question, then ask the questions that don't depend on them, from the first round on.
