@@ -106,11 +106,23 @@ gh pr-artifact publish <PR> -R <owner>/<repo> --name Walkthrough --commit <full 
 gh pr-artifact list <PR> -R <owner>/<repo> --json name,number,commitOid,url
 ```
 
-Confirm that the PR head is still the spec's commit first. The same name updates the user's artifact and keeps its history, so an artifact with an older name needs that name here. On the first publish, add this line at the very top of the PR body, in the body's language, followed by a blank line, and keep the rest word for word:
+Confirm that the PR head is still the spec's commit first. The same name updates the user's artifact and keeps its history, so an artifact with an older name needs that name here. On the first publish, add this callout at the very top of the PR body, in the body's language, followed by the `---`, and keep the rest word for word:
 
-> **Interactive walkthrough:** [`Walkthrough`](<artifact url>), in this PR's Artifacts tab, <what it shows, in a few words>. To see the tab, turn on "Pull Request Artifacts" under your profile picture > Feature preview ([GitHub docs](https://docs.github.com/pull-requests/how-tos/review-pull-requests/adding-artifacts-to-a-pull-request)).
+```markdown
+> [!TIP]
+> This PR has an [interactive walkthrough](<walkthrough url>) artifact for easy reviewing, as well as [videos](<videos url>). If you don't see the tab, turn on "Pull Request Artifacts" under your profile picture > Feature preview ([GitHub docs](https://docs.github.com/pull-requests/how-tos/review-pull-requests/adding-artifacts-to-a-pull-request)).
 
-An OK to publish covers that line too, if you showed it when asking. You usually cannot see the page on GitHub, so ask the user to look once.
+---
+```
+
+Keep this text the same in every PR, so reviewers recognise it. Change it only for a good reason:
+
+- **No `Videos` artifact:** leave out ", as well as [videos](<videos url>)". Add it when the videos are published later.
+- **Something a reviewer must know before opening the artifacts**, such as a page that is behind the PR's head, or videos that only illustrate the change: add one short sentence inside the callout.
+
+A PR body that still has the older `**Interactive walkthrough:**` line gets this callout in its place the next time its artifacts are updated.
+
+An OK to publish covers that callout too, if you showed it when asking. You usually cannot see the page on GitHub, so ask the user to look once.
 
 ## Update on new commits
 

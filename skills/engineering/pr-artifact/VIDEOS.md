@@ -91,7 +91,7 @@ GitHub replaces each `./` reference with the URL of the uploaded file. Save that
 
 Ask the user to open the page and play the videos: you usually cannot see it on GitHub.
 
-In the PR body, the walkthrough's line stays at the top. Where the videos would go, put one line, in the body's language:
+In the PR body, the callout at the top links to the videos too ([SKILL.md](./SKILL.md), *Publish*). Where the videos would go, put one line, in the body's language:
 
 > The before and after recordings are in the [`Videos`](<artifact url>) artifact, in this PR's Artifacts tab.
 

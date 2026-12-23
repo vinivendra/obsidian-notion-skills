@@ -1,6 +1,6 @@
 {
   "name": "obsidian-notion-skills",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Personal fork of Matt Pocock's engineering skills, adapted to keep specs, tickets and exploration notes in an Obsidian vault.",
   "author": {
     "name": "Matt Pocock",
