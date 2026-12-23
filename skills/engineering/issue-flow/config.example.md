@@ -5,7 +5,7 @@ Copy this file to `config.local.md` in the same folder and fill it in. `config.l
 ## Tools
 
 - **PR skill:** the skill that opens and edits PRs (for example `/open-pr`). Without one, use `gh pr create --draft`.
-- **Review skill:** the skill that runs the review bots and seals a PR with an approving comment (for example `/code-review`). What a seal looks like, and anything to do after posting one.
+- **Review skill:** the skill that runs the review bots and seals a PR with an approving comment (for example `/code-review`). What a seal looks like, anything to do after posting one, and how to handle the skill's updates (for example: pre-approved, checked before each batch).
 - **Notion write tool:** how to write to Notion (a CLI such as `ntn`, or the Notion MCP), and why.
 
 ## PRs

@@ -19,7 +19,7 @@ Record each wave in the Hub's **Decisions** when it is formed.
 
 The review skill (named in the config) runs the bots over a PR and seals it with an approving comment on its head.
 
-1. **Ask first.** Name the wave's PRs and how many review runs that is. Run nothing without a yes.
+1. **Ask first.** Name the wave's PRs and how many review runs that is. Run nothing without a yes. Then handle the review skill's updates as the config says, before the first run.
 2. **Run, without the grilling.** One subagent per PR, one at a time, upstream first, each following the review skill up to the point where it would ask the dev about findings. The brief names the exact base to review against. It stops there and returns the findings, numbered, with its own recommendation for each.
 3. **Batch the decisions.** Send the user one message with every PR's findings grouped by PR reference, each answerable by number (accept, reject, change). Record the answers in `Reviews.md`.
 4. **Finish each run.** Resume each subagent (`SendMessage`) with the user's answers so the review skill can seal and record the run.
