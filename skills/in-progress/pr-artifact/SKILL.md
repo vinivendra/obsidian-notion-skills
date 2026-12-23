@@ -1,6 +1,6 @@
 ---
 name: pr-artifact
-description: "Interactive walkthrough of a pull request: one dark HTML page that steps through the behaviour before and after the change, maps the architecture when several components are involved, and tours the code; kept in the vault and published as a GitHub Pull Request Artifact. Use when the user wants an artifact, walkthrough or visual explanation of a PR, when a published one has to follow new commits, or when another skill needs one (github-review, issue-flow). Not for the PR body, screenshots or videos."
+description: "Interactive walkthrough of a pull request: one dark HTML page that steps through the behaviour before and after the change, maps the architecture when several components are involved, and tours the code; kept in the vault and published as a GitHub Pull Request Artifact. Use when the user wants an artifact, walkthrough or visual explanation of a PR, when a published one has to follow new commits, or when another skill needs one (github-review, issue-flow). Also publishes screen recordings that prove or illustrate a PR as a second artifact. Not for writing the PR body."
 argument-hint: "[PR link or number] [update]"
 ---
 
@@ -8,19 +8,24 @@ argument-hint: "[PR link or number] [update]"
 
 A **walkthrough** is one page a reviewer explores instead of reading a long explanation: a simulator that steps through the behaviour before and after the PR, then a short tour of the code that causes it. When the change crosses several components, it also carries an **architecture map** and **sequence diagrams**. It complements the PR body, so whatever the body already says well stays out: test results, coverage, risk.
 
-There is one page per PR, never one per section: reviewers open one link, and one thing is republished on new commits.
+A PR has at most two artifacts, published under exactly these names:
 
-The page is generated. You write a JSON spec (format: [SPEC.md](./SPEC.md)); [scripts/build.py](./scripts/build.py) turns it into the HTML and copies the code excerpts from the commit itself.
+- **`Walkthrough`**: the HTML page this file describes, one per PR with every section in it, so reviewers open one link and one thing is republished on new commits.
+- **`Videos`**: a Markdown page with recordings of the app, only for a task that has them: most tasks that change the app, and some backend ones. Read [VIDEOS.md](./VIDEOS.md) before making, laying out or publishing one.
+
+A published artifact cannot be renamed. One published under another name keeps it, and is updated under it.
+
+The walkthrough is generated. You write a JSON spec (format: [SPEC.md](./SPEC.md)); [scripts/build.py](./scripts/build.py) turns it into the HTML and copies the code excerpts from the commit itself.
 
 ## Where it lives
 
 Call the Skill tool with "issue-vault" to find the vault. Keep the `.json` and the `.html` side by side:
 
-- **A PR of one of the user's Issues:** `Issues/<N> - <Issue name>/Artifacts/<task> - <artifact name>.json`, where `<task>` is the task's letter or name in the Hub.
-- **Someone else's PR under review:** `Reviews/Artifacts/<name of the review's note> - <artifact name>.json`.
+- **A PR of one of the user's Issues:** `Issues/<N> - <Issue name>/Artifacts/<task> - <page name>.json`, where `<task>` is the task's letter or name in the Hub.
+- **Someone else's PR under review:** `Reviews/Artifacts/<name of the review's note> - <page name>.json`.
 - **Neither:** ask the user where to keep it.
 
-`<artifact name>` is the name it is published under: a few lowercase words with hyphens that say what the page explains (`retry-after-timeout`). A published artifact cannot be renamed, so it stays the same across updates. GitHub records which commit each version was published for, so the vault does not repeat it.
+`<page name>` is a few lowercase words with hyphens that say what the page explains (`retry-after-timeout`). It names the local files only. GitHub records which commit each version was published for, so the vault does not repeat it.
 
 ## 1. Look for one first
 
@@ -43,6 +48,17 @@ Scale to the PR. Three to seven cases and two to five steps each is plenty; five
 - **Sequence diagram**: the order of calls between components is the point, such as retries, events or callbacks. One per flow worth explaining, normally one or two.
 
 When the behaviour does not change in steps (a rename, a config change), leave the simulator out and keep the before/after strip and the tour. When even that would only repeat the diff, tell the user the PR does not need one.
+
+### A backend task whose app videos are not done yet
+
+Check this for every PR of a backend task, as soon as the artifact is asked for. When its story also changes the app, and the app task that shows the effect has no videos yet, ask the user, naming that task:
+
+1. **Delay**: build the walkthrough now, and publish it only once the videos exist, together with the `Videos` page.
+2. **Publish now, with a reminder**: publish the walkthrough alone, and record a subtask of the backend task in the Issue's Hub, `Add videos from <app task>`, that waits for the app task's videos. Once they exist, it moves to what waits on the user.
+
+Keep building while the question is open; only the publication waits for the answer. Either way, the Hub says what was chosen and which app task it waits for. Only the Issue's orchestrator writes the Hub, and a subagent does not ask the user: from anywhere else, hand the question or the subtask to the orchestrator. With no Hub, tell the user there is no place for the reminder, and ask where they want it.
+
+When the videos already exist, there is nothing to ask here: read [VIDEOS.md](./VIDEOS.md), which says how to present them. When the story does not change the app, skip this.
 
 ## 3. Write the spec and build
 
@@ -86,13 +102,13 @@ Always publish the `.public.html` that a `--public` build writes, then delete th
 
 ```bash
 python3 <skill-dir>/scripts/build.py "<spec>.json" --clone <clone> --public
-gh pr-artifact publish <PR> -R <owner>/<repo> --name <artifact name> --commit <full SHA of the spec> --body-file "<spec>.public.html"
+gh pr-artifact publish <PR> -R <owner>/<repo> --name Walkthrough --commit <full SHA of the spec> --body-file "<spec>.public.html"
 gh pr-artifact list <PR> -R <owner>/<repo> --json name,number,commitOid,url
 ```
 
-Confirm that the PR head is still the spec's commit first. The same name updates the user's artifact and keeps its history. On the first publish, add this line at the very top of the PR body, in the body's language, followed by a blank line, and keep the rest word for word:
+Confirm that the PR head is still the spec's commit first. The same name updates the user's artifact and keeps its history, so an artifact with an older name needs that name here. On the first publish, add this line at the very top of the PR body, in the body's language, followed by a blank line, and keep the rest word for word:
 
-> **Interactive walkthrough:** [`<artifact name>`](<artifact url>), in this PR's Artifacts tab, <what it shows, in a few words>. To see the tab, turn on "Pull Request Artifacts" under your profile picture > Feature preview ([GitHub docs](https://docs.github.com/pull-requests/how-tos/review-pull-requests/adding-artifacts-to-a-pull-request)).
+> **Interactive walkthrough:** [`Walkthrough`](<artifact url>), in this PR's Artifacts tab, <what it shows, in a few words>. To see the tab, turn on "Pull Request Artifacts" under your profile picture > Feature preview ([GitHub docs](https://docs.github.com/pull-requests/how-tos/review-pull-requests/adding-artifacts-to-a-pull-request)).
 
 An OK to publish covers that line too, if you showed it when asking. You usually cannot see the page on GitHub, so ask the user to look once.
 
@@ -104,6 +120,7 @@ An artifact stays tied to its commit, so a push or a rebase leaves it behind.
 2. Move the spec: `build.py "<spec>.json" --clone <clone> --move-to <new SHA>`. It shifts every excerpt whose text is the same, and marks the others `"redo"`: set their lines, check their text, remove the mark, and build again.
 3. Correct every case, step and sentence the new commits made untrue. A pure rebase usually needs none.
 4. Check (step 4), show the user what changed, and publish on their OK.
+5. If the PR has a videos page, follow *On new commits* in [VIDEOS.md](./VIDEOS.md).
 
 ## What GitHub allows inside
 
