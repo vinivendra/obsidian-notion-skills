@@ -9,10 +9,10 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
-Domain docs live in the Obsidian vault, not in the code repo. The repos are shared with a team; these docs are the user's own. Each repo gets one folder, named after the repo's folder:
+Domain docs live in the Obsidian vault, not in the code repo. The repos are shared with a team; these docs are the user's own. Each repo gets one folder, named after the repo's folder. `<root>` is the vault, or the project's folder in it: see issue-vault. The folder's layout:
 
 ```
-<vault>/Tech/<repo>/
+<root>/Tech/<repo>/
 ├── CONTEXT.md
 └── adr/
     ├── 0001-event-sourced-orders.md

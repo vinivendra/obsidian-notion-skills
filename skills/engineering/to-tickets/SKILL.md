@@ -95,7 +95,7 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 
 ## Blocked by
 
-- [[Issues/<N> - <Issue name>/Tickets/<NN> - <Title>|<NN> - <Title>]] for each blocking ticket, or "None (can start immediately)".
+- [[Issues/<N> - <Issue name>/Tickets/<NN> - <Title>|<NN> - <Title>]] for each blocking ticket (vault path, as issue-vault writes it), or "None (can start immediately)".
 
 </ticket-template>
 

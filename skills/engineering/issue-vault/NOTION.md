@@ -24,7 +24,7 @@ One page in the Tasks data source per ticket, linked to the Story through the re
 
 **Properties**
 
-- **Title:** `[<repo>] <título em português>`, where `<repo>` is the code repo the task touches (`[payments-api] Mensagem de erro quando o pagamento falha`). Escape the brackets if the tool asks for it. A task that spans repos is usually two tasks; if it really is one, name the main repo.
+- **Title:** `[<repo>] <título em português>`, where `<repo>` is the code repo the task touches (`[search-api] Mensagem de erro quando a busca falha`). Escape the brackets if the tool asks for it. A task that spans repos is usually two tasks; if it really is one, name the main repo.
 - **Story relation:** the Story's URL.
 - **Status:** the data source's default (`To do`) on creation.
 - **Label:** the options that fit the repo (`Back-end`, `Mobile` and so on), chosen from the schema's options.

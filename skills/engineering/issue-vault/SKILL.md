@@ -15,11 +15,24 @@ All paths below are relative to `<vault>`.
 
 The vault is plain markdown on disk. Read and write it with the normal file tools. Paths contain spaces, accents and emoji, so quote them in shell commands.
 
+## Projects
+
+The vault is laid out in one of two ways, and may mix them: an `Issues/` folder at its root (a single project), or one folder per project, each with its own `Issues/` (`<vault>/<Project>/Issues/`).
+
+`<root>` is the folder that holds the Issue's `Issues/`:
+
+- **The user names only an Issue** ("Issue 3"): assume there is only one project, so `<root>` is `<vault>`.
+- **The user names a project and an Issue** ("Project Issue 3"): `<root>` is `<vault>/<Project>`, the folder matching that name. If none matches, list the project folders and ask.
+
+A project established earlier in this conversation stays in force until the user names another. If `<root>/Issues/` does not exist, list the projects that have an `Issues/` folder and ask which one.
+
+Everywhere in these skills, `Issues/` means `<root>/Issues/` and `Tech/` means `<root>/Tech/`. When code work names no project and `<vault>/Tech/<repo>/` does not exist, look for `<vault>/*/Tech/<repo>/`; if several match, ask which project. Issue numbers count separately in each project, so when a project is in use, mention it along with the number (`Project Issue 3`), including in any line the user is meant to type later.
+
 ## Layout
 
 ```
 Issues/
-└── <N> - <Issue name>/         ← e.g. 3 - Payment error screen
+└── <N> - <Issue name>/         ← e.g. 3 - Search error screen
     ├── ℹ️ <Issue name>.md      ← the user's own organising note (read-only)
     ├── Hub.md                  ← where the Issue stands, opening with the diagram of what is left, by /issue-flow
     ├── Exploration/            ← working files while the problem is explored
@@ -107,7 +120,7 @@ Before reading or writing a Spec or Ticket, check which phase the Issue is in. I
 - Allowed links: the Spec and its sibling Tickets, and URLs a teammate can open (Notion, Figma, the repo host, dashboards).
 - Frontmatter is local bookkeeping. Nothing a reader needs may live only there.
 
-Link between the Spec and its Tickets with vault-path wikilinks and an alias, because note names repeat across Issues:
+Link between the Spec and its Tickets with vault-path wikilinks and an alias, because note names repeat across Issues. A vault path starts at `<vault>`, so inside a project prefix these with `<Project>/`:
 
 ```
 [[Issues/<N> - <Issue name>/Tickets/01 - <Title>|01 - <Title>]]
@@ -118,10 +131,12 @@ Link between the Spec and its Tickets with vault-path wikilinks and an alias, be
 
 When a chat is about an Issue (usually because the user said "Issue N"), once the Issue is resolved, do this once, at the start, without asking:
 
-- **Section.** Look at the sidebar sections (`mcp__ccd_sidebar__list_sections`). If one is named `<N> Dev` (`1 Dev`), move this session into it (`mcp__ccd_sidebar__move_sessions`). If there is none, leave the session where it is; never create the section.
+In a project, section names and titles start with the project's name, then the Issue's number: `<Project> <N> <rest>`.
+
+- **Section.** Look at the sidebar sections (`mcp__ccd_sidebar__list_sections`). If one is named `<N> Dev` (`1 Dev`; in a project, `<Project> <N> Dev`, `Project 1 Dev`), move this session into it (`mcp__ccd_sidebar__move_sessions`). If there is none, leave the session where it is; never create the section.
 - **Title** (`mcp__ccd_session_mgmt__set_session_title`):
-  - About one task: the task's letter, then the step the chat is starting on, nothing else: `<letter> <step>` (`A Grill`, `B Implementation`, `C Reviews`, `D Exploration`). The section already carries the Issue's number, so the title leaves it out. The step is one word, in English: `Grill`, `Exploration`, `Planning`, `Implementation`, `Validation`, `Reviews`, `Deploy`, or another single word when none of these fits.
-  - About the Issue as a whole: the Issue's number and a very short title: `<N> <title>` (`1 Error screen`). When unsure of the title, or when the user is starting a new Issue, use `<N> Orchestration`, unless a session with that name already exists (check with `mcp__ccd_session_mgmt__list_sessions`); then pick a short title for what this chat is about.
+  - About one task: the task's letter, then the step the chat is starting on, nothing else: `<letter> <step>` (`A Grill`, `B Implementation`, `C Reviews`, `D Exploration`). The section already carries the Issue's number, so the title leaves it out. In a project, the title is `<Project> <N> <letter> <step>` (`Project 1 A Grill`). The step is one word, in English: `Grill`, `Exploration`, `Planning`, `Implementation`, `Validation`, `Reviews`, `Deploy`, or another single word when none of these fits.
+  - About the Issue as a whole: the Issue's number and a very short title: `<N> <title>` (`1 Error screen`; in a project, `Project 1 Error screen`). When unsure of the title, or when the user is starting a new Issue, use `<N> Orchestration` (`<Project> <N> Orchestration`), unless a session with that name already exists (check with `mcp__ccd_session_mgmt__list_sessions`); then pick a short title for what this chat is about.
 - Rename again only if the chat moves to a different task or step, and say so. If a tool call fails, say so in one line and carry on.
 
 ## Finding the current Issue
@@ -130,8 +145,8 @@ Resolve the Issue in this order, and stop at the first hit:
 
 1. The user named it, by number ("Issue 3": the folder starting with `3 - `) or by name, or passed a path inside its folder. Once found, read its `Hub.md` (or, before there is one, its `ℹ️` note) for context before acting.
 2. It was already established earlier in this conversation.
-3. A `Spec.md` whose frontmatter matches the current code repo and branch: `repos` contains the repo's folder name and `branch` contains the output of `git branch --show-current`. Search with `grep -l` over `Issues/*/Spec.md`.
-4. Otherwise list the folders in `Issues/` and ask the user which one. Do not guess from a loose name match.
+3. A `Spec.md` whose frontmatter matches the current code repo and branch: `repos` contains the repo's folder name and `branch` contains the output of `git branch --show-current`. Search with `grep -l` over `<vault>/Issues/*/Spec.md` and `<vault>/*/Issues/*/Spec.md`; the match sets `<root>`.
+4. Otherwise list the folders in `Issues/` (with projects, each project's) and ask the user which one. Do not guess from a loose name match.
 
 ## Spec frontmatter
 
@@ -140,7 +155,7 @@ Resolve the Issue in this order, and stop at the first hit:
 repos:
   - mobile-app
 branch:
-  - feat/payment-error-screen
+  - feat/search-error-screen
 ---
 ```
 
@@ -171,4 +186,4 @@ Notes taken while working a ticket go in `Exploration/`, not in the ticket. The 
 
 ## Domain docs
 
-The glossary (`CONTEXT.md`) and ADRs for a code repo live in the same vault, under `Tech/<repo>/`. Call the Skill tool with "domain-modeling" for the layout and formats.
+The glossary (`CONTEXT.md`) and ADRs for a code repo live in the same vault, under `<root>/Tech/<repo>/`. Call the Skill tool with "domain-modeling" for the layout and formats.

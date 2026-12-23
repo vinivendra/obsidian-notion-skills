@@ -2,7 +2,7 @@
 name: issue-flow
 description: "Orchestrate an Issue from exploration to production: read its Hub, decide the next step, hand task work to subagents, batch the user's decisions here, check what comes back, and keep the Hub so a fresh orchestrator can take over at any time."
 disable-model-invocation: true
-argument-hint: "Which Issue? (e.g. Issue 3)"
+argument-hint: "Which Issue? (e.g. Issue 3, or <Project> Issue 3)"
 ---
 
 # Issue flow
@@ -11,7 +11,7 @@ This session is the **orchestrator** of one Issue. It decides, delegates to suba
 
 ## Start of every session
 
-1. **Find the Issue.** Call the Skill tool with "issue-vault". Title this chat `<N> Orchestration`, even if an earlier orchestrator has that title. If the user brought a single standalone task, say an orchestrator would only add cost, suggest doing it in a plain chat, and stop.
+1. **Find the Issue.** Call the Skill tool with "issue-vault". Title this chat `<N> Orchestration` (`<Project> <N> Orchestration` when the Issue is in a project), even if an earlier orchestrator has that title. If the user brought a single standalone task, say an orchestrator would only add cost, suggest doing it in a plain chat, and stop.
 2. **Local config.** Read [config.local.md](./config.local.md) if it exists. It names the user's own tools, resources and permissions, and overrides the generic roles named below. Without it, use [config.example.md](./config.example.md) as the list of roles and ask the user for any that a step needs.
 3. **Top of the Hub.** List the headings of the Issue's `Hub.md` with line numbers (`grep -n '^#'`) and read from the first line to the end of `## Tasks`: the diagram (the dependency graph between work items), the state, what waits on the user, the tasks. Search **Decisions** for a task before briefing it. If there is no Hub, create it now ([format](./HUB.md); the Issue is in Exploration) and tell the user.
 4. **Leftovers.** List the open sessions (`list_sessions`, with the Issue's sidebar section as `group` when it has one) and note any that an earlier version of this skill started that is still working or waiting on the user.
@@ -114,4 +114,4 @@ Read only the part of a file you need. Send logs, transcripts and long diffs to 
 
 1. Let them finish, and have each one that still holds something (open findings, uncommitted changes, test results) report it.
 2. Make the Hub complete, that unfinished work included, with its branch and note. The test: nothing the next orchestrator needs exists only in this conversation or in a subagent.
-3. Give the user the line to type in a new chat, `/issue-flow Issue <N>`, and suggest archiving this one once the new one is up.
+3. Give the user the line to type in a new chat, `/issue-flow Issue <N>` (`/issue-flow <Project> Issue <N>` when the Issue is in a project), and suggest archiving this one once the new one is up.

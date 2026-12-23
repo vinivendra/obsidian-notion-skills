@@ -9,7 +9,7 @@ The Obsidian vault (its path is set per user; see `issue-vault`) that holds ever
 _Avoid_: issue tracker, backlog
 
 **Issue**:
-One piece of work the user is doing, held as a folder under `Issues/` in the **Vault**. It originates from a **Story** in the team's Notion.
+One piece of work the user is doing, held as a folder under `Issues/`, at the root of the **Vault** or of a project folder in it. It originates from a **Story** in the team's Notion.
 _Avoid_: feature
 
 **Exploration**:
